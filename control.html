@@ -2,119 +2,241 @@
 <html lang="mr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tennis Cricket Control Panel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tennis Cricket Control</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#101827;color:white;font-family:Arial}
-h1{text-align:center;color:#ffc928}
-.panel{max-width:650px;margin:auto;background:#1d293b;padding:20px;border-radius:14px}
-input{width:100%;padding:13px;margin:7px 0;border:0;border-radius:7px;font-size:17px}
-button{padding:13px;margin:5px;border:0;border-radius:7px;font-size:16px;font-weight:bold;cursor:pointer}
-.run{background:#ffc928;color:#111}
-.action{background:#273e5c;color:white}
-.danger{background:#d93434;color:white}
-.score{text-align:center;font-size:38px;font-weight:bold;margin:20px}
-.buttons{display:flex;flex-wrap:wrap;justify-content:center}
+body{margin:0;padding:16px;background:#101827;color:white;font-family:Arial}
+h1,h2,h3{color:#f5c451}
+.card{background:#1d293b;padding:15px;margin:12px 0;border-radius:12px}
+input,select{padding:11px;margin:5px;border-radius:6px;font-size:16px;max-width:100%}
+button{padding:11px 14px;margin:4px;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
+.gold{background:#e8b83f}.green{background:#229b68;color:white}
+.red{background:#d94b4b;color:white}.blue{background:#3478d4;color:white}
+.player{display:flex;justify-content:space-between;background:#29374c;padding:8px;margin:5px;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.hidden{display:none}
+.score{font-size:38px;font-weight:bold}
+label{display:block;margin:8px 0}
 </style>
 </head>
 <body>
-<div class="panel">
 <h1>🏏 TENNIS CRICKET CONTROL</h1>
 
-<input id="teamA" placeholder="Team A Name">
-<input id="teamB" placeholder="Team B Name">
-<input id="overs" type="number" value="6" min="1" placeholder="Overs">
-
-<button class="run" onclick="startMatch()">START MATCH</button>
-
-<div class="score" id="score">0/0</div>
-<div style="text-align:center" id="overText">Overs: 0.0</div>
-
-<div class="buttons">
-<button class="run" onclick="addRun(0)">DOT</button>
-<button class="run" onclick="addRun(1)">1 RUN</button>
-<button class="run" onclick="addRun(2)">2 RUN</button>
-<button class="run" onclick="addRun(3)">3 RUN</button>
-<button class="run" onclick="addRun(4)">FOUR</button>
-<button class="run" onclick="addRun(6)">SIX</button>
-<button class="action" onclick="extra('WD')">WIDE</button>
-<button class="action" onclick="extra('NB')">NO BALL</button>
-<button class="action" onclick="wicket()">WICKET</button>
-<button class="danger" onclick="undo()">UNDO</button>
-<button class="danger" onclick="resetMatch()">RESET</button>
+<div class="card">
+<h2>TEAM SETUP</h2>
+<input id="nameA" placeholder="Team A Name">
+<input id="nameB" placeholder="Team B Name">
+<button class="gold" onclick="saveTeams()">SAVE TEAMS</button>
 </div>
+
+<div class="card">
+<h2>TEAM A PLAYERS</h2>
+<input id="newA" placeholder="Player name">
+<button class="gold" onclick="addPlayer('A')">ADD PLAYER +</button>
+<div id="listA"></div>
+<hr>
+<h2>TEAM B PLAYERS</h2>
+<input id="newB" placeholder="Player name">
+<button class="gold" onclick="addPlayer('B')">ADD PLAYER +</button>
+<div id="listB"></div>
+</div>
+
+<div class="card">
+<h2>MATCH SETUP</h2>
+<label>Total Overs <input id="overs" type="number" min="1" value="6"></label>
+<label>Toss Winner <select id="toss"><option value="A">Team A</option><option value="B">Team B</option></select></label>
+<label>Batting First <select id="first"><option value="A">Team A</option><option value="B">Team B</option></select></label>
+<h3>Team A Playing XI</h3><div id="xiA"></div>
+<h3>Team B Playing XI</h3><div id="xiB"></div>
+<button class="green" onclick="startMatch()">START MATCH</button>
+</div>
+
+<div class="card hidden" id="matchBox">
+<h2 id="inningsTitle">1st INNINGS</h2>
+<div class="score" id="score">0/0</div>
+<div id="overText">0.0 Overs</div>
+<div id="targetText"></div>
+<div id="needText"></div>
+<div id="rateText"></div>
+<hr>
+<h3>Players</h3>
+<label>Striker <select id="striker"></select></label>
+<label>Non-Striker <select id="nonStriker"></select></label>
+<label>Bowler <select id="bowler"></select></label>
+<button class="green" onclick="confirmPlayers()">CONFIRM PLAYERS</button>
+<div id="scoring" class="hidden">
+<h3>RUNS</h3>
+<div class="row">
+<button onclick="ball(0)">DOT</button>
+<button onclick="ball(1)">1</button>
+<button onclick="ball(2)">2</button>
+<button onclick="ball(3)">3</button>
+<button onclick="ball(4)">FOUR</button>
+<button onclick="ball(6)">SIX</button>
+</div>
+<div class="row">
+<button class="blue" onclick="extra('WD')">WIDE +1</button>
+<button class="blue" onclick="extra('NB')">NO BALL +1</button>
+<button class="red" onclick="wicket()">WICKET</button>
+<button onclick="undo()">UNDO</button>
+</div>
+<div class="row">
+<button class="gold" onclick="newBatter()">NEXT BATTER</button>
+<button class="gold" onclick="newBowler()">CHANGE BOWLER</button>
+<button class="green" onclick="endInnings()">END INNINGS</button>
+</div>
+</div>
+<h2 id="result"></h2>
 </div>
 
 <script>
-let data={teamA:"TEAM A",teamB:"TEAM B",runs:0,wickets:0,balls:0,overs:6,last:[]};
-let history=[];
+const KEY="tennisCricketData";
+const SQUAD="tennisCricketSquads";
+let teams=JSON.parse(localStorage.getItem(SQUAD)||"null")||{
+ A:{name:"TEAM A",players:[]},B:{name:"TEAM B",players:[]}
+};
+let game=null,undoStack=[];
 
-function publish(){
- localStorage.setItem("tennisCricketData",JSON.stringify(data));
- if("BroadcastChannel" in window){
-  const channel=new BroadcastChannel("tennis-cricket");
-  channel.postMessage(data);
-  channel.close();
+function saveSquads(){localStorage.setItem(SQUAD,JSON.stringify(teams))}
+function saveTeams(){
+ teams.A.name=nameA.value.trim()||"TEAM A";
+ teams.B.name=nameB.value.trim()||"TEAM B";
+ saveSquads();render();alert("Teams saved");
+}
+function addPlayer(t){
+ let el=document.getElementById("new"+t),n=el.value.trim();
+ if(!n)return alert("Player name टाका");
+ if(teams[t].players.includes(n))return alert("हे नाव आधीच आहे");
+ teams[t].players.push(n);el.value="";saveSquads();render();
+}
+function editPlayer(t,i){
+ let n=prompt("नवीन नाव",teams[t].players[i]);
+ if(n===null)return;n=n.trim();if(!n)return;
+ teams[t].players[i]=n;saveSquads();render();
+}
+function deletePlayer(t,i){
+ if(confirm("खेळाडू delete करायचा?")){
+ teams[t].players.splice(i,1);saveSquads();render();
  }
- document.getElementById("score").textContent=data.runs+"/"+data.wickets;
- document.getElementById("overText").textContent=
- "Overs: "+Math.floor(data.balls/6)+"."+(data.balls%6);
 }
-
-function saveHistory(){
- history.push(JSON.stringify(data));
+function render(){
+ nameA.value=teams.A.name;nameB.value=teams.B.name;
+ ["A","B"].forEach(t=>{
+  document.getElementById("list"+t).innerHTML=teams[t].players.map((p,i)=>
+   `<div class="player">${i+1}. ${safe(p)}
+   <span><button onclick="editPlayer('${t}',${i})">EDIT</button>
+   <button class="red" onclick="deletePlayer('${t}',${i})">DELETE</button></span></div>`).join("");
+  document.getElementById("xi"+t).innerHTML=teams[t].players.map(p=>
+   `<label><input type="checkbox" class="xi${t}" value="${safe(p)}">${safe(p)}</label>`).join("");
+ });
+ toss.options[0].text=teams.A.name;toss.options[1].text=teams.B.name;
+ first.options[0].text=teams.A.name;first.options[1].text=teams.B.name;
 }
-
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function selected(t){return [...document.querySelectorAll(".xi"+t+":checked")].map(x=>x.value)}
 function startMatch(){
- data.teamA=document.getElementById("teamA").value||"TEAM A";
- data.teamB=document.getElementById("teamB").value||"TEAM B";
- data.overs=Number(document.getElementById("overs").value)||6;
- data.runs=0;data.wickets=0;data.balls=0;data.last=[];
- history=[];
- publish();
+ let a=selected("A"),b=selected("B"),o=Number(overs.value);
+ if(a.length!==11||b.length!==11)return alert("दोन्ही टीमचे 11 खेळाडू निवडा");
+ if(!Number.isInteger(o)||o<1)return alert("योग्य overs टाका");
+ game={overs:o,first:first.value,innings:1,done:false,data:[]};
+ game.teams={A:{name:teams.A.name,xi:a},B:{name:teams.B.name,xi:b}};
+ undoStack=[];begin(1);matchBox.classList.remove("hidden");result.textContent="";
 }
-
-function addRun(n){
- saveHistory();
- data.runs+=n;
- data.balls++;
- data.last.push(n===0?"•":String(n));
- data.last=data.last.slice(-6);
- publish();
+function begin(n){
+ let bat=n===1?game.first:(game.first==="A"?"B":"A"),bowl=bat==="A"?"B":"A";
+ let prev=game.data[0];
+ game.current={n,bat,bowl,r:0,w:0,b:0,target:n===2?prev.r+1:0,
+ striker:"",non:"",bowler:"",last:[]};
+ fillSelects();scoring.classList.add("hidden");renderGame();publish();
 }
-
+function fillSelects(){
+ let c=game.current;
+ striker.innerHTML=nonStriker.innerHTML=game.teams[c.bat].xi.map(p=>`<option>${safe(p)}</option>`).join("");
+ bowler.innerHTML=game.teams[c.bowl].xi.map(p=>`<option>${safe(p)}</option>`).join("");
+}
+function confirmPlayers(){
+ let c=game.current;
+ if(striker.value===nonStriker.value)return alert("दोन वेगळे फलंदाज निवडा");
+ c.striker=striker.value;c.non=nonStriker.value;c.bowler=bowler.value;
+ scoring.classList.remove("hidden");publish();renderGame();
+}
+function snap(){undoStack.push(JSON.stringify(game));if(undoStack.length>100)undoStack.shift()}
+function swap(){let c=game.current;[c.striker,c.non]=[c.non,c.striker]}
+function ball(r){
+ let c=game.current;if(!c.striker||c.b>=game.overs*6||game.done)return;
+ snap();c.r+=r;c.b++;c.last.push(String(r));if(r%2)swap();
+ afterBall();
+}
 function extra(type){
- saveHistory();
- data.runs++;
- data.last.push(type);
- data.last=data.last.slice(-6);
- publish();
+ let c=game.current;if(!c.striker||game.done)return;
+ snap();c.r++;c.last.push(type);afterBall();
 }
-
 function wicket(){
- saveHistory();
- data.wickets++;
- data.balls++;
- data.last.push("W");
- data.last=data.last.slice(-6);
- publish();
+ let c=game.current;if(!c.striker||c.b>=game.overs*6||game.done)return;
+ snap();c.w++;c.b++;c.last.push("W");
+ afterBall();
+ if(c.w<10)newBatter();else endInnings(true);
 }
-
+function afterBall(){
+ let c=game.current;
+ if(c.b&&c.b%6===0)swap();
+ if(c.target&&c.r>=c.target){finish();return}
+ if(c.b>=game.overs*6||c.w>=10){
+  scoring.classList.add("hidden");
+  if(c.n===2)finish();
+ }
+ renderGame();publish();
+}
+function newBatter(){
+ let c=game.current;
+ let list=game.teams[c.bat].xi.filter(p=>p!==c.striker&&p!==c.non);
+ let p=prompt("नवीन फलंदाज क्रमांक टाका:\n"+list.map((x,i)=>(i+1)+". "+x).join("\n"));
+ let n=list[Number(p)-1];if(n){c.non=n;publish();renderGame()}
+}
+function newBowler(){
+ let c=game.current,list=game.teams[c.bowl].xi.filter(p=>p!==c.bowler);
+ let p=prompt("गोलंदाज क्रमांक टाका:\n"+list.map((x,i)=>(i+1)+". "+x).join("\n"));
+ let n=list[Number(p)-1];if(n){c.bowler=n;publish();renderGame()}
+}
+function endInnings(){
+ if(!game||game.done)return;
+ if(game.current.n===1){
+  if(!confirm("पहिली innings संपवायची?"))return;
+  game.data[0]=JSON.parse(JSON.stringify(game.current));begin(2);
+ }else finish();
+}
+function finish(){
+ let c=game.current;game.data[c.n-1]=JSON.parse(JSON.stringify(c));game.done=true;
+ scoring.classList.add("hidden");
+ let f=game.data[0],s=game.current,msg;
+ if(s.r>=s.target)msg=game.teams[s.bat].name+" WON BY "+(10-s.w)+" WICKETS";
+ else if(s.r===f.r)msg="MATCH TIED";
+ else msg=game.teams[f.bat].name+" WON BY "+(f.r-s.r)+" RUNS";
+ result.textContent=msg;renderGame();publish();
+}
 function undo(){
- if(!history.length)return;
- data=JSON.parse(history.pop());
- publish();
+ if(!undoStack.length)return alert("UNDO नाही");
+ game=JSON.parse(undoStack.pop());renderGame();publish();
 }
-
-function resetMatch(){
- if(!confirm("स्कोअर रीसेट करायचा आहे का?"))return;
- saveHistory();
- data.runs=0;data.wickets=0;data.balls=0;data.last=[];
- publish();
+function renderGame(){
+ let c=game.current;
+ inningsTitle.textContent=(c.n===1?"1st":"2nd")+" INNINGS - "+game.teams[c.bat].name;
+ score.textContent=c.r+"/"+c.w;
+ overText.textContent=Math.floor(c.b/6)+"."+(c.b%6)+" Overs";
+ targetText.textContent=c.target?"Target: "+c.target:"";
+ needText.textContent=c.target?"Need "+Math.max(0,c.target-c.r)+" runs in "+Math.max(0,game.overs*6-c.b)+" balls":"";
+ rateText.textContent="CRR: "+(c.b?(c.r/(c.b/6)).toFixed(2):"0.00");
 }
-
-publish();
+function publish(){
+ localStorage.setItem(KEY,JSON.stringify({
+  teams:game.teams,overs:game.overs,innings:game.innings,
+  current:game.current,first:game.data[0]||null,finished:game.done,
+  result:result.textContent
+ }));
+ try{let ch=new BroadcastChannel("tennis-cricket");ch.postMessage(JSON.parse(localStorage.getItem(KEY)));ch.close()}catch(e){}
+}
+render();
 </script>
 </body>
 </html>
