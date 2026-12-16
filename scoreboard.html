@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OBS Cricket Scoreboard</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden;font-family:Arial,sans-serif}
+.wrap{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:94%;max-width:1500px;color:#fff}
+.main{display:grid;grid-template-columns:1.1fr 1.2fr 1.1fr;align-items:center;background:linear-gradient(100deg,#101b37,#142d55 52%,#101b37);border:2px solid #d8aa48;border-radius:13px;box-shadow:0 8px 25px #0009;overflow:hidden;min-height:108px}
+.team{text-align:center;padding:12px 8px;font-size:clamp(15px,2vw,28px);font-weight:900;letter-spacing:1px}
+.center{text-align:center;background:#081326;padding:9px 6px;border-left:1px solid #a98438;border-right:1px solid #a98438}
+.score{font-size:clamp(27px,4vw,54px);font-weight:900;line-height:1.05}.overs{font-size:clamp(12px,1.5vw,19px);color:#f1cb70;margin-top:4px}
+.details{display:flex;justify-content:space-between;gap:10px;background:#081326eF;border:1px solid #b88b37;border-top:0;border-radius:0 0 9px 9px;padding:8px 14px;font-size:clamp(10px,1.1vw,15px)}
+.event{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);background:#e7b94f;color:#101522;font-weight:900;padding:8px 25px;border-radius:7px;font-size:clamp(16px,2vw,26px);letter-spacing:2px;opacity:0;transition:opacity .2s}
+.event.show{opacity:1}.gold{color:#f3ce76}
+</style></head><body><div class="wrap"><div class="event" id="event"></div><div class="main"><div class="team" id="teamA">TEAM A</div><div class="center"><div class="score" id="score">0/0</div><div class="overs" id="overs">OVERS 0.0 / 6</div></div><div class="team" id="teamB">TEAM B</div></div><div class="details"><span id="batters">BATTERS: Batter 1 • 0 (0) | Batter 2 • 0 (0)</span><span id="bowler">BOWLER: Bowler</span><span id="target" class="gold"></span></div></div>
+<script>
+let last='';async function update(){try{let s=await (await fetch('/api/state')).json();document.getElementById('teamA').textContent=s.teamA||'TEAM A';document.getElementById('teamB').textContent=s.teamB||'TEAM B';document.getElementById('score').textContent=(s.runs||0)+'/'+(s.wickets||0);document.getElementById('overs').textContent='OVERS '+(s.overs||0)+'.'+(s.balls||0)+' / 6';document.getElementById('batters').textContent='BATTERS: '+(s.bat1||'Batter 1')+' • '+(s.bat1runs||0)+' ('+(s.bat1balls||0)+') | '+(s.bat2||'Batter 2')+' • '+(s.bat2runs||0)+' ('+(s.bat2balls||0)+')';document.getElementById('bowler').textContent='BOWLER: '+(s.bowler||'Bowler')+' • '+(s.bowlerWickets||0)+'/'+(s.bowlerRuns||0);document.getElementById('target').textContent=s.target?'TARGET: '+s.target:'';if(s.lastEvent&&s.lastEvent!==last){last=s.lastEvent;let e=document.getElementById('event');e.textContent=last;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200);}}catch(e){}}update();setInterval(update,700);
+</script></body></html>
