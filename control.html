@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tennis Cricket Control Panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#101827;color:white;font-family:Arial}
+h1{text-align:center;color:#ffc928}
+.panel{max-width:650px;margin:auto;background:#1d293b;padding:20px;border-radius:14px}
+input{width:100%;padding:13px;margin:7px 0;border:0;border-radius:7px;font-size:17px}
+button{padding:13px;margin:5px;border:0;border-radius:7px;font-size:16px;font-weight:bold;cursor:pointer}
+.run{background:#ffc928;color:#111}
+.action{background:#273e5c;color:white}
+.danger{background:#d93434;color:white}
+.score{text-align:center;font-size:38px;font-weight:bold;margin:20px}
+.buttons{display:flex;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+<div class="panel">
+<h1>🏏 TENNIS CRICKET CONTROL</h1>
+
+<input id="teamA" placeholder="Team A Name">
+<input id="teamB" placeholder="Team B Name">
+<input id="overs" type="number" value="6" min="1" placeholder="Overs">
+
+<button class="run" onclick="startMatch()">START MATCH</button>
+
+<div class="score" id="score">0/0</div>
+<div style="text-align:center" id="overText">Overs: 0.0</div>
+
+<div class="buttons">
+<button class="run" onclick="addRun(0)">DOT</button>
+<button class="run" onclick="addRun(1)">1 RUN</button>
+<button class="run" onclick="addRun(2)">2 RUN</button>
+<button class="run" onclick="addRun(3)">3 RUN</button>
+<button class="run" onclick="addRun(4)">FOUR</button>
+<button class="run" onclick="addRun(6)">SIX</button>
+<button class="action" onclick="extra('WD')">WIDE</button>
+<button class="action" onclick="extra('NB')">NO BALL</button>
+<button class="action" onclick="wicket()">WICKET</button>
+<button class="danger" onclick="undo()">UNDO</button>
+<button class="danger" onclick="resetMatch()">RESET</button>
+</div>
+</div>
+
+<script>
+let data={teamA:"TEAM A",teamB:"TEAM B",runs:0,wickets:0,balls:0,overs:6,last:[]};
+let history=[];
+
+function publish(){
+ localStorage.setItem("tennisCricketData",JSON.stringify(data));
+ if("BroadcastChannel" in window){
+  const channel=new BroadcastChannel("tennis-cricket");
+  channel.postMessage(data);
+  channel.close();
+ }
+ document.getElementById("score").textContent=data.runs+"/"+data.wickets;
+ document.getElementById("overText").textContent=
+ "Overs: "+Math.floor(data.balls/6)+"."+(data.balls%6);
+}
+
+function saveHistory(){
+ history.push(JSON.stringify(data));
+}
+
+function startMatch(){
+ data.teamA=document.getElementById("teamA").value||"TEAM A";
+ data.teamB=document.getElementById("teamB").value||"TEAM B";
+ data.overs=Number(document.getElementById("overs").value)||6;
+ data.runs=0;data.wickets=0;data.balls=0;data.last=[];
+ history=[];
+ publish();
+}
+
+function addRun(n){
+ saveHistory();
+ data.runs+=n;
+ data.balls++;
+ data.last.push(n===0?"•":String(n));
+ data.last=data.last.slice(-6);
+ publish();
+}
+
+function extra(type){
+ saveHistory();
+ data.runs++;
+ data.last.push(type);
+ data.last=data.last.slice(-6);
+ publish();
+}
+
+function wicket(){
+ saveHistory();
+ data.wickets++;
+ data.balls++;
+ data.last.push("W");
+ data.last=data.last.slice(-6);
+ publish();
+}
+
+function undo(){
+ if(!history.length)return;
+ data=JSON.parse(history.pop());
+ publish();
+}
+
+function resetMatch(){
+ if(!confirm("स्कोअर रीसेट करायचा आहे का?"))return;
+ saveHistory();
+ data.runs=0;data.wickets=0;data.balls=0;data.last=[];
+ publish();
+}
+
+publish();
+</script>
+</body>
+</html>
