@@ -377,12 +377,31 @@ function ready(){
 }
 
 function batter(){
- let x=current(),name=match.players.s;
- return x.bat[name]||(x.bat[name]=freshPlayer());
+  let x=current();
+  let name=match.players.s;
+
+  if(!x.bat) x.bat={};
+  if(!name) return freshPlayer();
+
+  if(!x.bat[name]){
+    x.bat[name]=freshPlayer();
+  }
+
+  return x.bat[name];
 }
+
 function bowler(){
- let x=current(),name=match.players.b;
- return x.bowl[name]||(x.bowl[name]=freshBowler());
+  let x=current();
+  let name=match.players.b;
+
+  if(!x.bowl) x.bowl={};
+  if(!name) return freshBowler();
+
+  if(!x.bowl[name]){
+    x.bowl[name]=freshBowler();
+  }
+
+  return x.bowl[name];
 }
 
 function addRun(r){
