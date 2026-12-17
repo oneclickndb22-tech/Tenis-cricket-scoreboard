@@ -1,232 +1,287 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ग्रामीण क्रिकेट स्पर्धा - Live Score</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grameen Cricket Scoreboard</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,sans-serif;color:#fff}
-#stage{position:relative;width:1920px;height:1080px;transform-origin:top left}
-.brand{position:absolute;top:45px;left:70px;font-size:34px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 8px #000}
-.live{position:absolute;top:52px;right:80px;background:#e52335;padding:10px 24px;border-radius:5px;font-weight:900;letter-spacing:2px;font-size:22px}
-.live:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:white;margin-right:10px}
-.topline{position:absolute;top:105px;left:70px;width:1780px;height:4px;background:linear-gradient(90deg,#f5c65c,#4b9dff,#a76bff)}
-.scorebar{position:absolute;left:70px;right:70px;bottom:100px;height:190px;background:linear-gradient(105deg,#07172e 0%,#102d58 58%,#25194c 100%);border:2px solid rgba(255,255,255,.22);box-shadow:0 10px 35px #0008;display:flex;align-items:stretch}
-.team{width:330px;display:flex;flex-direction:column;justify-content:center;padding:20px 28px;background:linear-gradient(135deg,#122e57,#0a1c37);border-right:1px solid #ffffff30}
-.team.right{border-right:0;border-left:1px solid #ffffff30;text-align:right;background:linear-gradient(135deg,#211a4b,#101c3b)}
-.teamname{font-size:29px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
-.teamtag{font-size:15px;color:#a9c8ed;letter-spacing:2px;margin-top:10px;font-weight:bold}
-.mainScore{width:430px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(135deg,#071a36,#153e70)}
-.runs{font-size:76px;line-height:1;font-weight:1000;letter-spacing:-2px}
-.overs{font-size:24px;color:#c5d9f4;margin-top:8px;font-weight:bold}
-.stats{flex:1;display:flex;justify-content:center;flex-direction:column;padding:20px 30px;gap:12px}
-.statrow{display:flex;justify-content:space-between;align-items:center;font-size:21px;border-bottom:1px solid #ffffff24;padding-bottom:9px}
-.statrow strong{font-size:23px}
-.target{font-size:17px;color:#f4ce73;font-weight:bold}
-.bottom{position:absolute;left:70px;right:70px;bottom:45px;height:43px;background:#07172e;border:1px solid #ffffff30;display:flex;align-items:center;padding:0 20px;gap:28px;font-size:17px;font-weight:bold}
-.bottom span{color:#f5cf75}
-.balllist{display:flex;gap:8px;align-items:center}
-.ball{width:27px;height:27px;border-radius:50%;background:#294b72;display:flex;align-items:center;justify-content:center;font-size:14px}
-.ball.boundary{background:#1685d5}
-.ball.wicket{background:#d72b43}
-.feature{position:absolute;left:70px;bottom:320px;width:590px;min-height:105px;background:linear-gradient(100deg,#081b35,#153a66);border-left:6px solid #f5c65c;padding:16px 24px;box-shadow:0 8px 25px #0008}
-.featureTitle{font-size:15px;color:#f5c65c;font-weight:bold;letter-spacing:2px;margin-bottom:8px}
-.featureName{font-size:28px;font-weight:900}
-.featureStats{font-size:19px;color:#d1e2f7;margin-top:5px}
-#event{position:absolute;left:50%;top:35%;transform:translate(-50%,-50%);font-size:100px;font-weight:1000;text-shadow:0 5px 25px #000;background:#07172ee8;padding:20px 60px;border:3px solid #f5c65c;border-radius:12px;opacity:0;transition:opacity .2s}
-#event.show{opacity:1}
-.status{position:absolute;top:130px;left:70px;font-size:20px;color:#f5cf75;font-weight:bold}
+html,body{
+ margin:0;width:100%;height:100%;
+ overflow:hidden;background:transparent;
+ font-family:Arial,Helvetica,sans-serif;color:#fff
+}
+#bar{
+ position:absolute;
+ left:50%;
+ bottom:45px;
+ transform:translateX(-50%);
+ width:calc(100% - 70px);
+ max-width:1800px;
+ min-height:112px;
+ border-radius:13px;
+ overflow:hidden;
+ background:linear-gradient(105deg,#210b63,#39118d 40%,#071b43 70%,#170b4b);
+ border:2px solid #b9a2ff;
+ box-shadow:0 5px 22px #0009,0 0 12px #744aff;
+}
+#top{
+ height:5px;
+ background:linear-gradient(90deg,#5c24ff,#fff,#08aaff,#7b37ff);
+}
+#main{
+ display:grid;
+ grid-template-columns:1.25fr 1.55fr 1.25fr;
+ height:66px;
+ align-items:stretch;
+}
+.bat,.bowl{
+ display:flex;align-items:center;
+ justify-content:space-around;
+ padding:5px 15px;
+ background:linear-gradient(90deg,#260b70,#5414a5);
+ gap:10px;
+}
+.bowl{
+ background:linear-gradient(90deg,#fff,#e3eaff);
+ color:#111b39;
+}
+.players{
+ display:flex;flex-direction:column;
+ justify-content:center;gap:5px;
+ min-width:0;flex:1
+}
+.player{
+ font-size:17px;font-weight:800;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.player small{
+ font-size:14px;margin-left:8px;color:#e4d9ff
+}
+.bowl .player small{color:#292e51}
+.middle{
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(100deg,#fff,#dfe9ff 48%,#fff);
+ color:#101a42;
+ clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);
+ gap:12px;padding:5px 15px;
+}
+.team{
+ font-size:16px;font-weight:900;
+ text-align:center;flex:1;
+ overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;text-transform:uppercase;
+}
+.score{
+ font-size:34px;font-weight:1000;
+ color:#351078;white-space:nowrap;
+}
+#bottom{
+ display:flex;align-items:stretch;
+ min-height:39px;
+ background:linear-gradient(90deg,#071b42,#08152d 65%,#250b68);
+ border-top:2px solid #a88aff;
+}
+.info{
+ display:flex;align-items:center;
+ padding:0 15px;
+ font-size:15px;font-weight:900;
+ white-space:nowrap;
+}
+#overText{color:#fff}
+.separator{
+ width:2px;background:#8a72c5;
+ margin:7px 0
+}
+#lastLabel{color:#bca7ff}
+#balls{
+ display:flex;align-items:center;gap:7px;
+ padding:0 13px;flex:1
+}
+.ball{
+ width:25px;height:25px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ background:#172f57;border:1px solid #8299d1;
+ font-size:13px;font-weight:900
+}
+.ball.boundary{background:#087bff;border-color:#73c4ff}
+.ball.wicket{background:#e51d52;border-color:#ff9db7}
+.ball.extra{background:#e3ae29;color:#17152b}
+#targetBox{
+ display:none;
+ align-items:center;justify-content:center;
+ padding:0 18px;
+ background:linear-gradient(100deg,#351080,#5816a5);
+ border-left:3px solid #fff;
+ font-size:16px;font-weight:1000;
+ white-space:nowrap
+}
+#targetBox span{color:#ffe04c;margin-left:5px}
+#status{
+ font-size:10px;color:#d8c9ff;
+ padding:0 13px;
+ display:flex;align-items:center;
+ font-weight:900;letter-spacing:1px;
+ white-space:nowrap
+}
+@media(max-width:850px){
+ #bar{width:calc(100% - 20px);bottom:15px}
+ #main{grid-template-columns:1fr 1.1fr 1fr;height:58px}
+ .bat,.bowl{padding:4px 6px;gap:4px}
+ .player{font-size:11px}
+ .player small{font-size:10px;margin-left:3px}
+ .team{font-size:10px}
+ .score{font-size:24px}
+ .info{font-size:11px;padding:0 6px}
+ #balls{gap:3px;padding:0 5px}
+ .ball{width:20px;height:20px;font-size:10px}
+ #targetBox{font-size:11px;padding:0 7px}
+ #status{font-size:8px;padding:0 5px}
+}
 </style>
 </head>
 <body>
-<div id="stage">
-  <div class="brand">ग्रामीण क्रिकेट स्पर्धा</div>
-  <div class="live">LIVE</div>
-  <div class="topline"></div>
-  <div class="status" id="matchStatus">MATCH IN PROGRESS</div>
 
-  <div class="feature">
-    <div class="featureTitle">STRIKING BATTER</div>
-    <div class="featureName" id="batterName">Batter</div>
-    <div class="featureStats" id="batterStats">0 Runs • 0 Balls</div>
+<div id="bar">
+ <div id="top"></div>
+
+ <div id="main">
+  <div class="bat">
+   <div class="players">
+    <div class="player" id="p1">Batter 1 <small>0 (0)</small></div>
+    <div class="player" id="p2">Batter 2 <small>0 (0)</small></div>
+   </div>
   </div>
 
-  <div class="scorebar">
-    <div class="team">
-      <div class="teamname" id="batTeam">TEAM A</div>
-      <div class="teamtag">BATTING</div>
-    </div>
-    <div class="mainScore">
-      <div class="runs" id="score">0/0</div>
-      <div class="overs" id="overs">0.0 OVERS</div>
-    </div>
-    <div class="stats">
-      <div class="statrow"><span>NON STRIKER</span><strong id="nonName">—</strong></div>
-      <div class="statrow"><span>BOWLER</span><strong id="bowlerName">—</strong></div>
-      <div class="statrow"><span>CRR</span><strong id="crr">0.00</strong></div>
-      <div class="target" id="target">TARGET —</div>
-    </div>
-    <div class="team right">
-      <div class="teamname" id="oppTeam">TEAM B</div>
-      <div class="teamtag">OPPONENT</div>
-    </div>
+  <div class="middle">
+   <div class="team" id="teamA">TEAM A</div>
+   <div class="score" id="score">0/0</div>
+   <div class="team" id="teamB">TEAM B</div>
   </div>
 
-  <div class="bottom">
-    <div>LAST 6 BALLS</div>
-    <div class="balllist" id="lastBalls">
-      <div class="ball">—</div>
-      <div class="ball">—</div>
-      <div class="ball">—</div>
-      <div class="ball">—</div>
-      <div class="ball">—</div>
-      <div class="ball">—</div>
-    </div>
-    <div>PARTNERSHIP <span id="partnership">0 (0)</span></div>
-    <div>MATCH <span id="bottomStatus">LIVE</span></div>
+  <div class="bowl">
+   <div class="players">
+    <div class="player" id="bowler">Bowler</div>
+    <div class="player" id="bowlingStats">0.0 - 0 - 0</div>
+   </div>
   </div>
-  <div id="event"></div>
+ </div>
+
+ <div id="bottom">
+  <div class="info" id="overText">0.0 OVERS</div>
+  <div class="separator"></div>
+  <div class="info" id="lastLabel">LAST OVER</div>
+  <div id="balls"></div>
+  <div id="targetBox">
+   TARGET <span id="target">0</span>
+   &nbsp; | &nbsp; RRR <span id="rrr">0.00</span>
+  </div>
+  <div id="status">LIVE</div>
+ </div>
 </div>
 
 <script>
 const KEY="tennisBroadcastV1";
 const CHANNEL="tennis-broadcast-v1";
-let previousEvent="";
-let eventTimer=null;
+let channel=null;
 
-function getData(){
-  try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}
-}
-function getName(player){
-  if(!player)return "—";
-  if(typeof player==="string")return player;
-  return player.name||"—";
-}
-function getRuns(player){
-  if(!player)return 0;
-  return Number(player.runs??player.score??0);
-}
-function getBalls(player){
-  if(!player)return 0;
-  return Number(player.balls??0);
-}
-function getOvers(data){
-  if(data.oversText)return data.oversText;
-  const balls=Number(data.balls||data.legalBalls||0);
-  const completed=Math.floor(balls/6);
-  const remaining=balls%6;
-  return completed+"."+remaining;
-}
-function getTeamName(data,side){
-  const team=data.teams?.[side];
-  if(typeof team==="string")return team;
-  return team?.name||"TEAM "+side;
-}
-function getCurrentBatter(data,side){
-  const players=data.players||{};
-  const key=side==="s"?"striker":"nonStriker";
-  const player=players[key]||data[key];
-  if(typeof player==="object"&&player!==null)return player;
-  const list=data.battingPlayers||data.batters||[];
-  if(Array.isArray(list)){
-    return list.find(p=>p.id===player||p.name===player)||null;
-  }
-  return null;
-}
-function getBowler(data){
-  const players=data.players||{};
-  const bowler=players.bowler||data.bowler;
-  if(typeof bowler==="object"&&bowler!==null)return bowler;
-  const list=data.bowlingPlayers||data.bowlers||[];
-  if(Array.isArray(list))return list.find(p=>p.id===bowler||p.name===bowler)||null;
-  return null;
-}
-function render(){
-  const d=getData();
-  const innings=Number(d.innings||1);
-  const battingSide=d.battingTeam||d.batting||"A";
-  const side=(battingSide==="B"||battingSide==="b")?"B":"A";
-  const opponent=side==="A"?"B":"A";
-  const runs=Number(d.score??d.runs??0);
-  const wickets=Number(d.wickets??d.out??0);
-  const overs=getOvers(d);
-  const balls=Number(d.balls??d.legalBalls??0);
-  const striker=getCurrentBatter(d,"s");
-  const nonStriker=getCurrentBatter(d,"ns");
-  const bowler=getBowler(d);
-
-  document.getElementById("batTeam").textContent=getTeamName(d,side);
-  document.getElementById("oppTeam").textContent=getTeamName(d,opponent);
-  document.getElementById("score").textContent=runs+"/"+wickets;
-  document.getElementById("overs").textContent=overs+" OVERS";
-  document.getElementById("batterName").textContent=getName(striker);
-  document.getElementById("batterStats").textContent=getRuns(striker)+" Runs • "+getBalls(striker)+" Balls";
-  document.getElementById("nonName").textContent=getName(nonStriker);
-  document.getElementById("bowlerName").textContent=getName(bowler);
-  document.getElementById("crr").textContent=balls>0?(runs/(balls/6)).toFixed(2):"0.00";
-
-  const target=Number(d.target||0);
-  document.getElementById("target").textContent=target>0?"TARGET "+target+" • NEED "+Math.max(0,target-runs):"TARGET —";
-
-  const partnership=d.partnership;
-  if(partnership&&typeof partnership==="object"){
-    document.getElementById("partnership").textContent=(partnership.runs||0)+" ("+(partnership.balls||0)+")";
-  }else{
-    document.getElementById("partnership").textContent=String(partnership??"0 (0)");
-  }
-
-  const status=d.matchStatus||d.status||"MATCH IN PROGRESS";
-  document.getElementById("matchStatus").textContent=String(status).toUpperCase();
-  document.getElementById("bottomStatus").textContent=String(status).toUpperCase();
-
-  const last=d.lastBalls||d.lastSix||d.recentBalls||[];
-  const holder=document.getElementById("lastBalls");
-  holder.innerHTML="";
-  const items=Array.isArray(last)?last.slice(-6):String(last).split(",").slice(-6);
-  while(items.length<6)items.unshift("—");
-  items.forEach(item=>{
-    const value=typeof item==="object"?(item.label||item.value||item.runs||"—"):item;
-    const ball=document.createElement("div");
-    ball.className="ball";
-    const v=String(value);
-    if(v==="4"||v.toUpperCase()==="FOUR")ball.classList.add("boundary");
-    if(v==="6"||v.toUpperCase()==="SIX")ball.classList.add("boundary");
-    if(v.toUpperCase()==="W"||v.toUpperCase()==="WICKET")ball.classList.add("wicket");
-    ball.textContent=v;
-    holder.appendChild(ball);
-  });
-
-  const event=d.lastEvent||d.event||"";
-  if(event&&event!==previousEvent){
-    previousEvent=event;
-    showEvent(event);
-  }
-}
-function showEvent(value){
-  const box=document.getElementById("event");
-  const text=String(value).toUpperCase();
-  if(!text)return;
-  box.textContent=text;
-  box.classList.add("show");
-  clearTimeout(eventTimer);
-  eventTimer=setTimeout(()=>box.classList.remove("show"),2200);
-}
-function fitStage(){
-  const stage=document.getElementById("stage");
-  const scale=Math.min(window.innerWidth/1920,window.innerHeight/1080);
-  stage.style.transform="scale("+scale+")";
-}
-window.addEventListener("resize",fitStage);
-window.addEventListener("storage",render);
-fitStage();
-render();
-setInterval(render,500);
 try{
-  const channel=new BroadcastChannel(CHANNEL);
-  channel.onmessage=render;
+ channel=new BroadcastChannel(CHANNEL);
+ channel.onmessage=e=>{
+  if(e.data?.reset)return;
+  if(e.data)render(e.data);
+ };
 }catch(e){}
+
+const $=id=>document.getElementById(id);
+
+function overText(b){
+ return Math.floor(b/6)+"."+(b%6);
+}
+function getBat(inn,name){
+ return name&&inn.bat?.[name] ? inn.bat[name] : {r:0,b:0};
+}
+function getBowl(inn,name){
+ return name&&inn.bowl?.[name] ? inn.bowl[name] : {r:0,b:0,w:0};
+}
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function ballClass(v){
+ if(v==="W")return "wicket";
+ if(v==="4"||v==="6")return "boundary";
+ if(["WD","NB","B1","LB1"].includes(v))return "extra";
+ return "";
+}
+
+function render(m){
+ if(!m||!m.data||!m.teams)return;
+
+ const no=Number(m.innings)||1;
+ const x=m.data[no-1];
+ if(!x)return;
+
+ const s=m.players?.s||"";
+ const n=m.players?.n||"";
+ const b=m.players?.b||"";
+ const p1=getBat(x,s);
+ const p2=getBat(x,n);
+ const bw=getBowl(x,b);
+
+ const first=m.data[0];
+ const target=Number(first?.runs||0)+1;
+ const needed=Math.max(0,target-x.runs);
+ const remaining=Math.max(0,(m.overs*6)-x.balls);
+ const rrr=remaining?needed/(remaining/6):0;
+
+ $("teamA").textContent=m.teams[x.team]?.name||"TEAM";
+ $("teamB").textContent=m.teams[x.team==="A"?"B":"A"]?.name||"TEAM";
+
+ $("score").textContent=x.runs+"/"+x.wickets;
+ $("overText").textContent=overText(x.balls)+" OVERS";
+
+ $("p1").innerHTML=safe(s||"BATTER 1")+
+  ' <small>'+p1.r+" ("+p1.b+") *</small>";
+ $("p2").innerHTML=safe(n||"BATTER 2")+
+  ' <small>'+p2.r+" ("+p2.b+")</small>";
+
+ $("bowler").textContent=b||"BOWLER";
+ $("bowlingStats").textContent=
+  overText(bw.b)+" - "+bw.r+" RUNS - "+bw.w+" W";
+
+ // Target only in second innings
+ if(no===2){
+  $("targetBox").style.display="flex";
+  $("target").textContent=target;
+  $("rrr").textContent=needed===0?"0.00":rrr.toFixed(2);
+ }else{
+  $("targetBox").style.display="none";
+ }
+
+ const last=(x.last||[]).slice(-6);
+ $("balls").innerHTML=last.map(v=>
+  '<div class="ball '+ballClass(String(v))+'">'+safe(v)+'</div>'
+ ).join("");
+
+ if(!last.length)$("balls").innerHTML='<div class="ball">-</div>';
+
+ $("status").textContent=m.finished?"MATCH FINISHED":
+  x.done?"INNINGS COMPLETE":"LIVE";
+}
+
+function load(){
+ try{
+  const data=localStorage.getItem(KEY);
+  if(data)render(JSON.parse(data));
+ }catch(e){}
+}
+load();
+window.addEventListener("storage",e=>{
+ if(e.key===KEY)load();
+});
+setInterval(load,500);
 </script>
-</div>
 </body>
 </html>
