@@ -413,7 +413,8 @@ function addRun(r){
  if(r===6)p.s++;
  legalBall();
  if(r%2===1)swapStrike();
- x.last.push(r===0?"0":String(r));
+ if(!Array.isArray(x.last)) x.last=[];
+  x.last.push(r===0?"0":String(r));
  checkEnd();save();
 }
 
