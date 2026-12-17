@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grameen Cricket Scoreboard</title>
+<title>Grameen Cricket Live Scoreboard</title>
 
 <style>
 *{box-sizing:border-box}
@@ -16,24 +16,34 @@ html,body{
  position:absolute;left:50%;bottom:45px;
  transform:translateX(-50%);
  width:calc(100% - 70px);max-width:1800px;
- min-height:112px;border-radius:13px;overflow:hidden;
+ min-height:145px;border-radius:15px;overflow:hidden;
  background:linear-gradient(105deg,#210b63,#39118d 40%,#071b43 70%,#170b4b);
  border:2px solid #b9a2ff;
  box-shadow:0 5px 22px #0009,0 0 12px #744aff;
 }
-#top{height:5px;background:linear-gradient(90deg,#5c24ff,#fff,#08aaff,#7b37ff)}
+#top{
+ height:5px;
+ background:linear-gradient(90deg,#5c24ff,#fff,#08aaff,#7b37ff)
+}
 #main{
  display:grid;grid-template-columns:1.25fr 1.55fr 1.25fr;
- height:66px;align-items:stretch
+ height:82px;align-items:stretch
 }
 .bat,.bowl{
  display:flex;align-items:center;justify-content:space-around;
- padding:5px 15px;background:linear-gradient(90deg,#260b70,#5414a5);gap:10px
+ padding:6px 15px;background:linear-gradient(90deg,#260b70,#5414a5);
+ gap:10px
 }
 .bowl{background:linear-gradient(90deg,#fff,#e3eaff);color:#111b39}
-.players{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;flex:1}
-.player{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.player small{font-size:14px;margin-left:8px;color:#e4d9ff}
+.players{
+ display:flex;flex-direction:column;justify-content:center;
+ gap:8px;min-width:0;flex:1
+}
+.player{
+ font-size:20px;font-weight:900;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis
+}
+.player small{font-size:16px;margin-left:8px;color:#e4d9ff}
 .bowl .player small{color:#292e51}
 .middle{
  display:flex;align-items:center;justify-content:center;
@@ -43,51 +53,72 @@ html,body{
  gap:12px;padding:5px 15px
 }
 .team{
- font-size:16px;font-weight:900;text-align:center;flex:1;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase
+ font-size:19px;font-weight:900;text-align:center;flex:1;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ text-transform:uppercase
 }
-.score{font-size:34px;font-weight:1000;color:#351078;white-space:nowrap}
+.score{font-size:40px;font-weight:1000;color:#351078;white-space:nowrap}
 #bottom{
- display:flex;align-items:stretch;min-height:39px;
+ display:flex;align-items:stretch;min-height:45px;
  background:linear-gradient(90deg,#071b42,#08152d 65%,#250b68);
  border-top:2px solid #a88aff
 }
-.info{display:flex;align-items:center;padding:0 15px;font-size:15px;font-weight:900;white-space:nowrap}
+.info{
+ display:flex;align-items:center;padding:0 13px;
+ font-size:15px;font-weight:900;white-space:nowrap
+}
 #overText{color:#fff}
 .separator{width:2px;background:#8a72c5;margin:7px 0}
 #lastLabel{color:#bca7ff}
-#balls{display:flex;align-items:center;gap:7px;padding:0 13px;flex:1}
+#balls{
+ display:flex;align-items:center;gap:6px;padding:0 10px;flex:1;
+ overflow:hidden
+}
 .ball{
- width:25px;height:25px;border-radius:50%;
+ min-width:25px;height:25px;border-radius:50%;
  display:flex;align-items:center;justify-content:center;
- background:#172f57;border:1px solid #8299d1;font-size:13px;font-weight:900
+ background:#172f57;border:1px solid #8299d1;
+ font-size:12px;font-weight:900;padding:0 5px
 }
 .ball.boundary{background:#087bff;border-color:#73c4ff}
 .ball.wicket{background:#e51d52;border-color:#ff9db7}
 .ball.extra{background:#e3ae29;color:#17152b}
 #targetBox{
  display:none;align-items:center;justify-content:center;
- padding:0 18px;background:linear-gradient(100deg,#351080,#5816a5);
- border-left:3px solid #fff;font-size:16px;font-weight:1000;white-space:nowrap
+ padding:0 12px;background:linear-gradient(100deg,#351080,#5816a5);
+ border-left:2px solid #fff;font-size:13px;font-weight:1000;
+ white-space:nowrap;gap:5px
 }
-#targetBox span{color:#ffe04c;margin-left:5px}
+#targetBox span{color:#ffe04c}
 #status{
- font-size:10px;color:#d8c9ff;padding:0 13px;
- display:flex;align-items:center;font-weight:900;letter-spacing:1px;white-space:nowrap
+ font-size:10px;color:#d8c9ff;padding:0 12px;
+ display:flex;align-items:center;font-weight:900;
+ letter-spacing:1px;white-space:nowrap
 }
-@media(max-width:850px){
- #bar{width:calc(100% - 20px);bottom:15px}
- #main{grid-template-columns:1fr 1.1fr 1fr;height:58px}
- .bat,.bowl{padding:4px 6px;gap:4px}
- .player{font-size:11px}
- .player small{font-size:10px;margin-left:3px}
- .team{font-size:10px}
- .score{font-size:24px}
+#extraInfo{
+ display:flex;align-items:center;justify-content:space-between;
+ min-height:27px;padding:3px 15px;
+ background:linear-gradient(90deg,#130942,#17113c,#0b1938);
+ border-top:1px solid #59449a;
+ font-size:12px;font-weight:900;gap:10px
+}
+#freeHit{color:#ffe04c}
+#drsInfo{color:#aee8ff}
+#wicketInfo{color:#ffb1c2;text-align:right}
+@media(max-width:1100px){
+ #bar{width:calc(100% - 25px);bottom:20px}
+ #main{grid-template-columns:1fr 1.1fr 1fr;height:70px}
+ .bat,.bowl{padding:4px 7px;gap:4px}
+ .player{font-size:15px}
+ .player small{font-size:12px;margin-left:3px}
+ .team{font-size:13px}
+ .score{font-size:29px}
  .info{font-size:11px;padding:0 6px}
  #balls{gap:3px;padding:0 5px}
- .ball{width:20px;height:20px;font-size:10px}
- #targetBox{font-size:11px;padding:0 7px}
+ .ball{min-width:20px;height:20px;font-size:10px}
+ #targetBox{font-size:10px;padding:0 5px;gap:3px}
  #status{font-size:8px;padding:0 5px}
+ #extraInfo{font-size:10px;padding:3px 8px}
 }
 </style>
 </head>
@@ -95,35 +126,49 @@ html,body{
 <body>
 <div id="bar">
  <div id="top"></div>
+
  <div id="main">
   <div class="bat">
    <div class="players">
-    <div class="player" id="p1">Batter 1 <small>0 (0)</small></div>
-    <div class="player" id="p2">Batter 2 <small>0 (0)</small></div>
+    <div class="player" id="p1">BATTER 1 <small>0 (0) *</small></div>
+    <div class="player" id="p2">BATTER 2 <small>0 (0)</small></div>
    </div>
   </div>
+
   <div class="middle">
    <div class="team" id="teamA">TEAM A</div>
    <div class="score" id="score">0/0</div>
    <div class="team" id="teamB">TEAM B</div>
   </div>
+
   <div class="bowl">
    <div class="players">
-    <div class="player" id="bowler">Bowler</div>
+    <div class="player" id="bowler">BOWLER</div>
     <div class="player" id="bowlingStats">0.0 - 0 - 0</div>
    </div>
   </div>
  </div>
+
  <div id="bottom">
   <div class="info" id="overText">0.0 OVERS</div>
   <div class="separator"></div>
   <div class="info" id="lastLabel">LAST OVER</div>
   <div id="balls"></div>
+
   <div id="targetBox">
-   TARGET <span id="target">0</span>
-   &nbsp; | &nbsp; RRR <span id="rrr">0.00</span>
+   <div>TGT <span id="target">0</span></div>
+   <div>| NEED <span id="needed">0</span></div>
+   <div>| BALLS <span id="ballsLeft">0</span></div>
+   <div>| RRR <span id="rrr">0.00</span></div>
   </div>
+
   <div id="status">CONNECTING</div>
+ </div>
+
+ <div id="extraInfo">
+  <div id="freeHit"></div>
+  <div id="drsInfo">DRS A: 2 | DRS B: 2</div>
+  <div id="wicketInfo"></div>
  </div>
 </div>
 
@@ -132,13 +177,13 @@ html,body{
 
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyDwM4o9wW52vMZ3RyEM1umC8i8ZuG6j4WQ",
-  authDomain: "gramin-cricket-live.firebaseapp.com",
-  databaseURL: "https://gramin-cricket-live-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "gramin-cricket-live",
-  storageBucket: "gramin-cricket-live.firebasestorage.app",
-  messagingSenderId: "865895897249",
-  appId: "1:865895897249:web:d0fd7270a2f0b6131538e0"
+ apiKey:"AIzaSyDwM4o9wW52vMZ3RyEM1umC8i8ZuG6j4WQ",
+ authDomain:"gramin-cricket-live.firebaseapp.com",
+ databaseURL:"https://gramin-cricket-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"gramin-cricket-live",
+ storageBucket:"gramin-cricket-live.firebasestorage.app",
+ messagingSenderId:"865895897249",
+ appId:"1:865895897249:web:d0fd7270a2f0b6131538e0"
 };
 
 firebase.initializeApp(firebaseConfig);
@@ -161,14 +206,15 @@ function getBowl(inn,name){
 
 function safe(s){
  return String(s??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
 
 function ballClass(v){
- if(v==="W")return "wicket";
- if(v==="4"||v==="6")return "boundary";
- if(["WD","NB","B1","LB1"].includes(v))return "extra";
+ v=String(v);
+ if(v.includes("W"))return "wicket";
+ if(v.includes("4")||v.includes("6"))return "boundary";
+ if(["WD","NB","B1","LB1"].some(x=>v.includes(x))||v.includes("OT"))return "extra";
  return "";
 }
 
@@ -190,7 +236,7 @@ function render(m){
  const first=m.data[0];
  const target=Number(first?.runs||0)+1;
  const needed=Math.max(0,target-x.runs);
- const remaining=Math.max(0,(m.overs*6)-x.balls);
+ const remaining=Math.max(0,(Number(m.overs||0)*6)-x.balls);
  const rrr=remaining?needed/(remaining/6):0;
 
  $("teamA").textContent=m.teams[x.team]?.name||"TEAM";
@@ -212,6 +258,8 @@ function render(m){
  if(no===2){
   $("targetBox").style.display="flex";
   $("target").textContent=target;
+  $("needed").textContent=needed;
+  $("ballsLeft").textContent=remaining;
   $("rrr").textContent=needed===0?"0.00":rrr.toFixed(2);
  }else{
   $("targetBox").style.display="none";
@@ -219,16 +267,28 @@ function render(m){
 
  const last=(x.last||[]).slice(-6);
  $("balls").innerHTML=last.map(v=>
-  '<div class="ball '+ballClass(String(v))+'">'+safe(v)+'</div>'
+  '<div class="ball '+ballClass(v)+'">'+safe(v)+'</div>'
  ).join("");
 
  if(!last.length)$("balls").innerHTML='<div class="ball">-</div>';
+
+ $("freeHit").textContent=m.freeHit?"⚡ FREE HIT":"";
+
+ $("drsInfo").textContent=
+  "DRS "+safe(m.teams.A?.name||"A")+": "+(m.drs?.A??2)+
+  " | "+safe(m.teams.B?.name||"B")+": "+(m.drs?.B??2);
+
+ let wicket="";
+ if(m.review?.type){
+  wicket=m.review.type;
+  if(m.review.result)wicket+=" — "+m.review.result;
+ }
+ $("wicketInfo").textContent=wicket;
 
  $("status").textContent=m.finished?"MATCH FINISHED":
   x.done?"INNINGS COMPLETE":"LIVE";
 }
 
-// Firebase live listener
 matchRef.on("value",snapshot=>{
  const data=snapshot.val();
 
@@ -240,6 +300,8 @@ matchRef.on("value",snapshot=>{
   $("overText").textContent="0.0 OVERS";
   $("targetBox").style.display="none";
   $("balls").innerHTML="";
+  $("freeHit").textContent="";
+  $("wicketInfo").textContent="";
  }
 },error=>{
  $("status").textContent="DATABASE ERROR";
