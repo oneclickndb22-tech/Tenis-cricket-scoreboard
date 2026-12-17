@@ -420,15 +420,18 @@ function addRun(r){
  if(!ready())return;
  pushHistory();
  const x=current(),striker=match.players.s,bowlerName=match.players.b;
+ if(!x.last)x.last=[];
  const p=batter(striker),b=bowler(bowlerName);
  clearLastIfNewOver(x);
  x.runs+=r;p.r+=r;p.b++;b.r+=r;
- if(r===4)p.f++;if(r===6)p.s++;
+ if(r===4)p.f++;
+ if(r===6)p.s++;
  legalBall();
  if(r%2===1)swapStrike();
  x.last.push(String(r));
  x.lastDelivery={striker,bowler:bowlerName,kind:"run",runs:r,overthrowUsed:false};
- checkEnd();save();
+ checkEnd();
+ save();
 }
 function addExtra(type){
  if(!ready())return;
