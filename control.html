@@ -444,9 +444,23 @@ function addExtra(type){
 function addWicket(){
  if(!ready())return;
  pushHistory();
- let x=current()clearForNewOver(x);,p=batter(),b=bowler();
- p.b++;p.out=true;x.wickets++;b.w++;
- legalBall();x.last.push("W");checkEnd();save();
+
+ let x=current(),p=batter(),b=bowler();
+ clearForNewOver(x);
+
+ if(!Array.isArray(x.last)) x.last=[];
+
+ p.b++;
+ p.out=true;
+ x.wickets++;
+ b.w++;
+
+ legalBall();
+ x.last.push("W");
+
+ checkEnd();
+ save();
+
  document.getElementById("nextBatter").value="";
  document.getElementById("playerStatus").textContent="WICKET! आता Next Batter निवडा.";
 }
