@@ -3,196 +3,420 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Live Cricket Broadcast Scoreboard</title>
+<title>Tennis Cricket - OBS Live Graphics</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:transparent;font-family:Arial,sans-serif;color:white;overflow:hidden}
-.broadcast{
- position:absolute;left:50%;bottom:35px;transform:translateX(-50%);
- width:94%;max-width:1150px;
- background:linear-gradient(110deg,#101820,#202b35 48%,#101820);
- border-left:4px solid #d8b45c;box-shadow:0 5px 22px #0009
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:transparent!important;
+ font-family:Arial,Helvetica,sans-serif;color:#fff;
 }
-.topline{
- height:25px;display:flex;align-items:center;justify-content:space-between;
- padding:0 17px;background:#26333e;border-bottom:1px solid #53606a
+#stage{
+ position:absolute;width:1920px;height:1080px;
+ left:50%;top:50%;transform:translate(-50%,-50%);
+ transform-origin:center center;overflow:hidden;
+ background:transparent;
 }
-.brand{font-size:10px;letter-spacing:2.5px;font-weight:bold;color:#d8b45c}
-.live{font-size:10px;font-weight:bold;color:#ff6b64;letter-spacing:1px}
-.main{
- display:grid;grid-template-columns:1fr 1.25fr 1fr;
- align-items:center;min-height:112px;padding:10px 22px
+#brand{
+ position:absolute;left:65px;top:48px;
+ font-size:32px;font-weight:900;letter-spacing:1px;
+ text-shadow:0 3px 8px #000;
 }
-.team{display:flex;align-items:center;gap:13px}
-.team.right{justify-content:flex-end;text-align:right}
-.logo{width:53px;height:53px;object-fit:contain}
-.teamname{font-size:16px;font-weight:700;letter-spacing:.6px}
-.teamtotal{font-size:17px;color:#d9bb72;margin-top:5px;font-weight:600}
-.center{text-align:center;border-left:1px solid #45515b;border-right:1px solid #45515b;padding:0 10px}
-.score{font-size:39px;line-height:1.1;font-weight:800;letter-spacing:1px}
-.over{color:#c4cbd0;font-size:12px;margin-top:5px;letter-spacing:1px}
-.target{color:#e1c47d;font-size:12px;margin-top:6px;font-weight:600}
-.info{display:grid;grid-template-columns:1fr 1fr 1fr;background:#18232d;border-top:1px solid #45515b}
-.infoitem{padding:10px 8px;text-align:center;border-right:1px solid #394752}
-.infoitem:last-child{border:0}
-.caption{font-size:9px;letter-spacing:1.3px;color:#9baab5;margin-bottom:5px}
-.value{font-size:13px;font-weight:700;color:#fff}
-.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 17px;background:#26333e;border-top:1px solid #45515b}
-.lasttitle{font-size:10px;color:#c6b27e;letter-spacing:1px;white-space:nowrap}
-.balls{display:flex;gap:6px}
-.ball{width:24px;height:24px;display:flex;justify-content:center;align-items:center;border-radius:50%;background:#455460;font-size:10px;font-weight:bold}
-.ball.four{background:#2675ae}
-.ball.six{background:#17845c}
-.ball.wicket{background:#bd3f48}
-.ball.extra{background:#a37b36}
-.result{color:#e5c779;font-size:12px;font-weight:bold;text-align:right}
-@media(max-width:600px){
- .broadcast{width:98%;bottom:10px}
- .main{padding:8px;min-height:90px}
- .logo{width:35px;height:35px}
- .team{gap:5px}
- .teamname{font-size:11px}
- .teamtotal{font-size:13px}
- .score{font-size:28px}
- .over,.target{font-size:10px}
- .infoitem{padding:8px 3px}
- .value{font-size:10px}
- .caption{font-size:8px}
- .bottom{padding:7px}
- .ball{width:20px;height:20px;font-size:9px}
+#brand span{color:#ffd52d}
+#live{
+ position:absolute;right:70px;top:48px;
+ font-size:27px;font-weight:900;
+ text-shadow:0 3px 8px #000;
+}
+#live i{color:#ff3157;font-style:normal}
+#live b{
+ background:#e60055;padding:7px 15px;border-radius:5px;
+ margin-left:8px;font-size:20px;
+}
+#playerPanel{
+ position:absolute;left:70px;top:245px;width:310px;
+ background:linear-gradient(135deg,#171b75ed,#080d35f2);
+ border:2px solid #773bff;
+ box-shadow:0 0 18px #642aff88;
+ display:none;
+}
+.playerHead{
+ padding:12px 16px;background:linear-gradient(90deg,#2428a7,#11164b);
+ font-weight:900;font-size:20px;
+}
+.playerBody{padding:14px 18px}
+.playerName{font-size:18px;font-weight:900}
+.playerScore{font-size:42px;font-weight:900;color:#ffdf35;margin:8px 0}
+.playerScore small{font-size:24px;color:white}
+.playerDetails{font-size:17px;color:#dce5ff}
+#event{
+ position:absolute;right:55px;top:330px;width:560px;height:190px;
+ display:flex;align-items:center;justify-content:center;
+ font-size:105px;font-weight:1000;font-style:italic;
+ letter-spacing:3px;text-align:center;
+ color:#fff;text-shadow:0 5px 0 #073caa,0 0 25px #00aaff;
+ -webkit-text-stroke:2px #bceaff;
+ transform:skew(-7deg);
+ opacity:0;pointer-events:none;
+}
+#event.show{animation:eventIn 2.7s ease both}
+#event.FOUR,#event.SIX{
+ background:linear-gradient(110deg,transparent,#006dff66,transparent);
+}
+#event.WICKET{
+ color:#fff;text-shadow:0 5px 0 #920000,0 0 25px #ff2525;
+ -webkit-text-stroke:2px #ffc1c1;
+ background:linear-gradient(110deg,transparent,#ff000077,transparent);
+}
+@keyframes eventIn{
+ 0%{opacity:0;transform:translateX(90px) skew(-7deg) scale(.7)}
+ 12%{opacity:1;transform:translateX(0) skew(-7deg) scale(1.08)}
+ 25%{transform:translateX(0) skew(-7deg) scale(1)}
+ 78%{opacity:1}
+ 100%{opacity:0}
+}
+#mainBar{
+ position:absolute;left:0;right:0;bottom:140px;height:145px;
+ display:grid;
+ grid-template-columns:300px 245px 510px 215px 260px 390px;
+ background:linear-gradient(105deg,#07143dF5,#101b50F5 55%,#28105cF5);
+ border-top:4px solid #08aaff;
+ border-bottom:3px solid #a32cff;
+ box-shadow:0 -5px 25px #007bff55;
+}
+.cell{
+ position:relative;display:flex;align-items:center;
+ justify-content:center;padding:12px;
+ border-right:2px solid #5948a6;
+ min-width:0;
+}
+.teamCell{gap:12px;justify-content:flex-start}
+.teamLogo{
+ width:75px;height:75px;object-fit:contain;
+ filter:drop-shadow(0 3px 4px #000);
+}
+.teamName{font-size:22px;font-weight:900;line-height:1.2}
+.scoreCell{display:block;text-align:center;padding-top:18px}
+.scoreBig{font-size:53px;font-weight:1000;line-height:1}
+.overText{font-size:19px;font-weight:bold;margin-top:8px}
+.batsmen{display:block;padding:10px 18px}
+.batterRow{
+ display:flex;justify-content:space-between;gap:10px;
+ padding:8px 0;border-bottom:1px solid #6073bc;
+ font-size:19px;font-weight:bold;white-space:nowrap;
+}
+.batterRow:last-child{border:0}
+.batterRow strong{color:#ffdf36}
+.targetCell{display:block;text-align:center;padding-top:17px}
+.targetLabel{font-size:20px;font-weight:bold}
+.targetValue{font-size:48px;color:#ffdf35;font-weight:1000;margin-top:3px}
+.rates{display:flex;gap:15px;justify-content:center;margin-top:8px}
+.rate{text-align:center;font-size:17px;color:#b9c8f3}
+.rate strong{display:block;font-size:31px;color:white;margin-top:5px}
+.opponent{
+ justify-content:flex-end;text-align:right;
+ background:linear-gradient(100deg,#35106e,#160b3d);
+}
+#bottomBar{
+ position:absolute;left:0;right:0;bottom:0;height:140px;
+ display:grid;grid-template-columns:680px 420px 380px 440px;
+ background:linear-gradient(100deg,#07132f,#101e54 55%,#260d5c);
+ border-top:3px solid #00aaff;
+ box-shadow:0 -5px 25px #0008;
+}
+.bottomCell{
+ padding:15px 22px;display:flex;flex-direction:column;
+ justify-content:center;border-right:2px solid #6246a6;
+ min-width:0;
+}
+.bottomTitle{font-size:20px;font-weight:900;margin-bottom:13px}
+.balls{display:flex;gap:12px;align-items:center}
+.ball{
+ width:48px;height:48px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(#fff,#9ba7bb);color:#111;
+ font-size:22px;font-weight:900;box-shadow:0 3px 5px #0008;
+}
+.ball.boundary{background:linear-gradient(#00baff,#0060d9);color:white}
+.ball.six{background:linear-gradient(#a2ff36,#168c00);color:white}
+.ball.wicket{background:linear-gradient(#ff5656,#a90000);color:white}
+.bowlerName{font-size:24px;font-weight:900}
+.bowlerFigures{font-size:20px;color:#d6e2ff;margin-top:7px}
+.batterInfo{font-size:19px;color:#e2e9ff;line-height:1.55}
+#result{
+ position:absolute;left:50%;top:35%;transform:translate(-50%,-50%);
+ padding:28px 55px;text-align:center;
+ background:linear-gradient(100deg,#071a51f5,#5313a6f5);
+ border:3px solid #ffda36;box-shadow:0 0 40px #187bff;
+ font-size:38px;font-weight:1000;display:none;
+}
+#inningsTag{
+ position:absolute;left:50%;top:145px;transform:translateX(-50%);
+ font-size:20px;font-weight:900;letter-spacing:2px;
+ color:#fff;text-shadow:0 2px 8px #000;
 }
 </style>
 </head>
 <body>
-<div class="broadcast">
- <div class="topline">
-  <div class="brand">LIVE CRICKET</div>
-  <div class="live">● LIVE</div>
+<div id="stage">
+
+ <div id="brand">TENNIS <span>CRICKET</span></div>
+ <div id="live"><i>●</i> <b>LIVE</b></div>
+ <div id="inningsTag"></div>
+
+ <div id="playerPanel">
+  <div class="playerHead">BATTING NOW</div>
+  <div class="playerBody">
+   <div class="playerName" id="featuredName">BATTER</div>
+   <div class="playerScore" id="featuredScore">0 <small>(0)</small></div>
+   <div class="playerDetails" id="featuredDetails">4s 0 &nbsp; 6s 0</div>
+  </div>
  </div>
- <div class="main">
-  <div class="team">
-   <img class="logo" id="logoA" alt="">
-   <div>
-    <div class="teamname" id="nameA">TEAM A</div>
-    <div class="teamtotal" id="scoreA">0/0</div>
+
+ <div id="event"></div>
+
+ <div id="mainBar">
+  <div class="cell teamCell">
+   <img class="teamLogo" id="batLogo" alt="">
+   <div class="teamName" id="batTeam">TEAM A</div>
+  </div>
+  <div class="cell scoreCell">
+   <div class="scoreBig" id="score">0/0</div>
+   <div class="overText" id="overs">0.0 OVERS</div>
+  </div>
+  <div class="cell batsmen" id="batsmen">
+   <div class="batterRow"><span>BATTER 1</span><strong>0 (0)</strong></div>
+   <div class="batterRow"><span>BATTER 2</span><strong>0 (0)</strong></div>
+  </div>
+  <div class="cell targetCell">
+   <div class="targetLabel" id="targetLabel">OVERS</div>
+   <div class="targetValue" id="target">6</div>
+  </div>
+  <div class="cell">
+   <div class="rates">
+    <div class="rate">CRR<strong id="crr">0.00</strong></div>
+    <div class="rate">RRR<strong id="rrr">—</strong></div>
    </div>
   </div>
-  <div class="center">
-   <div class="score" id="mainScore">0/0</div>
-   <div class="over" id="mainOvers">0.0 OVERS</div>
-   <div class="target" id="target">1ST INNINGS</div>
+  <div class="cell teamCell opponent">
+   <div class="teamName" id="oppTeam">TEAM B</div>
+   <img class="teamLogo" id="oppLogo" alt="">
   </div>
-  <div class="team right">
-   <div>
-    <div class="teamname" id="nameB">TEAM B</div>
-    <div class="teamtotal" id="scoreB">0/0</div>
+ </div>
+
+ <div id="bottomBar">
+  <div class="bottomCell">
+   <div class="bottomTitle">LAST 6 BALLS</div>
+   <div class="balls" id="lastBalls">
+    <div class="ball">•</div>
    </div>
-   <img class="logo" id="logoB" alt="">
+  </div>
+  <div class="bottomCell">
+   <div class="bottomTitle">BOWLER</div>
+   <div class="bowlerName" id="bowlerName">—</div>
+   <div class="bowlerFigures" id="bowlerFigures">0.0 OV • 0 RUN • 0 WKT</div>
+  </div>
+  <div class="bottomCell">
+   <div class="bottomTitle">BATTING PARTNERS</div>
+   <div class="batterInfo" id="partnerInfo">—</div>
+  </div>
+  <div class="bottomCell">
+   <div class="bottomTitle">MATCH STATUS</div>
+   <div class="bowlerName" id="matchStatus">WAITING FOR MATCH</div>
+   <div class="bowlerFigures" id="matchSubStatus">TENNIS CRICKET LIVE</div>
   </div>
  </div>
- <div class="info">
-  <div class="infoitem">
-   <div class="caption">STRIKER</div>
-   <div class="value" id="striker">-</div>
-  </div>
-  <div class="infoitem">
-   <div class="caption">NON STRIKER</div>
-   <div class="value" id="nonStriker">-</div>
-  </div>
-  <div class="infoitem">
-   <div class="caption">BOWLER</div>
-   <div class="value" id="bowler">-</div>
-  </div>
- </div>
- <div class="bottom">
-  <div style="display:flex;align-items:center;gap:10px">
-   <div class="lasttitle">LAST 6</div>
-   <div class="balls" id="lastBalls"><span class="ball">-</span></div>
-  </div>
-  <div class="result" id="result"></div>
- </div>
- <div class="topline">
-  <div class="brand" id="matchStatus">MATCH CENTER</div>
-  <div class="brand" id="rates">CRR 0.00 | RRR -</div>
- </div>
+
+ <div id="result"></div>
 </div>
 
 <script>
-const KEY="tennisCricketData";
+const KEY="tennisBroadcastV1";
+const CHANNEL="tennis-broadcast-v1";
+let match=null;
+let previousSignature="";
+let eventTimer=null;
 
-function update(){
- let data;
- try{data=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return}
- if(!data||!data.teams||!data.data)return;
-
- let A=data.teams.A,B=data.teams.B;
- let inn=data.data[data.innings-1];
- if(!inn)return;
-
- const el=id=>document.getElementById(id);
- el("nameA").textContent=A.name||"TEAM A";
- el("nameB").textContent=B.name||"TEAM B";
-
- function setLogo(id,url){
-  let img=el(id);
-  if(url){img.src=url;img.style.display="block"}
-  else{img.removeAttribute("src");img.style.display="none"}
+const $=id=>document.getElementById(id);
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function overText(b){
+ return Math.floor(b/6)+"."+b%6;
+}
+function current(){
+ return match?.data?.[match.innings-1];
+}
+function playerStats(x,name){
+ return x?.bat?.[name]||{r:0,b:0,f:0,s:0};
+}
+function bowlerStats(x,name){
+ return x?.bowl?.[name]||{r:0,b:0,w:0};
+}
+function setLogo(id,url){
+ const img=$(id);
+ if(url){
+  img.src=url;
+  img.style.visibility="visible";
+  img.onerror=()=>img.style.visibility="hidden";
+ }else{
+  img.removeAttribute("src");
+  img.style.visibility="hidden";
  }
- setLogo("logoA",A.logo);
- setLogo("logoB",B.logo);
+}
+function showEvent(type){
+ const el=$("event");
+ el.className="";
+ if(!["FOUR","SIX","WICKET"].includes(type))return;
+ el.textContent=type;
+ el.classList.add(type);
+ void el.offsetWidth;
+ el.classList.add("show");
+ clearTimeout(eventTimer);
+ eventTimer=setTimeout(()=>{el.className="";},2800);
+}
+function render(){
+ if(!match||!current()){
+  $("matchStatus").textContent="WAITING FOR MATCH";
+  $("matchSubStatus").textContent="CREATE MATCH IN CONTROL PANEL";
+  return;
+ }
+ const x=current();
+ const batting=x.team;
+ const defending=batting==="A"?"B":"A";
+ const team=match.teams[batting];
+ const opp=match.teams[defending];
+ const p=match.players||{};
+ const striker=p.s||"";
+ const non=p.n||"";
+ const bowler=p.b||"";
+ const sp=playerStats(x,striker);
+ const np=playerStats(x,non);
+ const bp=bowlerStats(x,bowler);
+ const overs=overText(x.balls);
+ const crr=x.balls?(x.runs/(x.balls/6)):0;
+ const first=match.data[0];
+ const target=first.runs+1;
+ const ballsLeft=Math.max(0,match.overs*6-x.balls);
+ const runsNeeded=Math.max(0,target-x.runs);
+ const rrr=ballsLeft?runsNeeded/(ballsLeft/6):0;
 
- let aInn=data.data.find(x=>x.team==="A");
- let bInn=data.data.find(x=>x.team==="B");
- el("scoreA").textContent=aInn?aInn.runs+"/"+aInn.wickets:"-";
- el("scoreB").textContent=bInn?bInn.runs+"/"+bInn.wickets:"-";
+ $("batTeam").textContent=team.name;
+ $("oppTeam").textContent=opp.name;
+ setLogo("batLogo",team.logo);
+ setLogo("oppLogo",opp.logo);
 
- el("mainScore").textContent=inn.runs+"/"+inn.wickets;
- let over=Math.floor(inn.balls/6)+"."+(inn.balls%6);
- el("mainOvers").textContent=over+" / "+data.overs+" OVERS";
+ $("score").textContent=x.runs+"/"+x.wickets;
+ $("overs").textContent=overs+" OVERS";
+ $("crr").textContent=crr.toFixed(2);
 
- let first=data.data[0];
- let chase=data.innings===2;
- let need=first.runs+1-inn.runs;
- let ballsLeft=data.overs*6-inn.balls;
+ if(match.innings===2){
+  $("targetLabel").textContent="TARGET";
+  $("target").textContent=target;
+  $("rrr").textContent=rrr.toFixed(2);
+ }else{
+  $("targetLabel").textContent="OVERS";
+  $("target").textContent=match.overs;
+  $("rrr").textContent="—";
+ }
 
- el("target").textContent=chase?"TARGET "+(first.runs+1):"FIRST INNINGS";
+ $("batsmen").innerHTML=
+  '<div class="batterRow"><span>'+safe(striker||"STRIKER")+' *</span><strong>'+sp.r+' ('+sp.b+')</strong></div>'+
+  '<div class="batterRow"><span>'+safe(non||"NON-STRIKER")+'</span><strong>'+np.r+' ('+np.b+')</strong></div>';
 
- let crr=inn.balls?(inn.runs/(inn.balls/6)).toFixed(2):"0.00";
- let rrr=chase&&ballsLeft>0?(need/(ballsLeft/6)).toFixed(2):"-";
- el("rates").textContent="CRR "+crr+" | RRR "+rrr;
+ $("bowlerName").textContent=bowler||"—";
+ $("bowlerFigures").textContent=
+  overText(bp.b)+" OV • "+bp.r+" RUN • "+bp.w+" WKT";
 
- el("matchStatus").textContent=chase?
-  (need>0?need+" RUNS NEEDED FROM "+ballsLeft+" BALLS":"TARGET ACHIEVED"):
-  ((inn.team==="A"?A.name:B.name)+" BATTING");
+ $("partnerInfo").textContent=
+  (striker||"—")+"  "+sp.r+" ("+sp.b+")  |  "+
+  (non||"—")+"  "+np.r+" ("+np.b+")";
 
- let players=data.players||{};
- el("striker").textContent=players.s||"-";
- el("nonStriker").textContent=players.n||"-";
- el("bowler").textContent=players.b||"-";
+ $("inningsTag").textContent=
+  "INNINGS "+match.innings+"  •  "+team.name.toUpperCase();
 
- el("lastBalls").innerHTML="";
- (inn.last||[]).slice(-6).forEach(v=>{
-  let ball=document.createElement("span");
-  ball.className="ball";
-  ball.textContent=v;
-  if(v==="4")ball.classList.add("four");
-  if(v==="6")ball.classList.add("six");
-  if(v==="W")ball.classList.add("wicket");
-  if(v==="WD"||v==="NB")ball.classList.add("extra");
-  el("lastBalls").appendChild(ball);
+ $("featuredName").textContent=striker||"BATTER";
+ $("featuredScore").innerHTML=sp.r+' <small>('+sp.b+')</small>';
+ $("featuredDetails").textContent=
+  "4s "+sp.f+"   6s "+sp.s+
+  (sp.b?"   SR "+((sp.r/sp.b)*100).toFixed(1):"");
+ $("playerPanel").style.display=striker?"block":"none";
+
+ const balls=x.last||[];
+ $("lastBalls").innerHTML="";
+ balls.slice(-6).forEach(v=>{
+  const b=document.createElement("div");
+  b.className="ball";
+  const t=String(v).toUpperCase();
+  if(t==="4")b.classList.add("boundary");
+  if(t==="6")b.classList.add("six");
+  if(t==="W")b.classList.add("wicket");
+  b.textContent=t;
+  $("lastBalls").appendChild(b);
  });
 
- el("result").textContent=data.finished?(data.result||"MATCH FINISHED"):"";
+ if(match.finished){
+  $("matchStatus").textContent="MATCH COMPLETED";
+  $("matchSubStatus").textContent=match.result||"MATCH RESULT";
+  $("result").textContent=match.result||"MATCH COMPLETED";
+  $("result").style.display="block";
+ }else if(x.done){
+  $("matchStatus").textContent="INNINGS BREAK";
+  $("matchSubStatus").textContent="WAITING FOR NEXT INNINGS";
+  $("result").style.display="none";
+ }else{
+  $("matchStatus").textContent="LIVE MATCH";
+  $("matchSubStatus").textContent=
+   match.innings===2?
+   runsNeeded+" RUNS NEEDED • "+ballsLeft+" BALLS LEFT":
+   "TENNIS CRICKET LIVE";
+  $("result").style.display="none";
+ }
 }
-window.addEventListener("storage",e=>{
- if(e.key===KEY)update();
-});
+function load(data,checkEvent){
+ if(!data||data.reset){
+  match=null;
+  $("result").style.display="none";
+  render();
+  return;
+ }
+ const x=data.data?.[data.innings-1];
+ let signature="";
+ if(x&&x.last?.length){
+  signature=data.innings+"-"+x.balls+"-"+x.runs+"-"+x.wickets+"-"+x.last[x.last.length-1];
+ }
+ if(checkEvent&&signature&&signature!==previousSignature&&previousSignature){
+  const last=String(x.last[x.last.length-1]).toUpperCase();
+  if(last==="4")showEvent("FOUR");
+  else if(last==="6")showEvent("SIX");
+  else if(last==="W")showEvent("WICKET");
+ }
+ previousSignature=signature;
+ match=data;
+ render();
+}
 try{
- const channel=new BroadcastChannel("tennis-cricket");
- channel.onmessage=update;
+ const saved=localStorage.getItem(KEY);
+ if(saved)load(JSON.parse(saved),false);
 }catch(e){}
-update();
-setInterval(update,1000);
+try{
+ const channel=new BroadcastChannel(CHANNEL);
+ channel.onmessage=e=>load(e.data,true);
+}catch(e){}
+window.addEventListener("storage",e=>{
+ if(e.key===KEY){
+  try{load(JSON.parse(e.newValue),true)}catch(err){}
+ }
+});
+function fit(){
+ const scale=Math.min(window.innerWidth/1920,window.innerHeight/1080);
+ $("stage").style.transform="translate(-50%,-50%) scale("+scale+")";
+}
+window.addEventListener("resize",fit);
+fit();
+render();
 </script>
 </body>
 </html>
