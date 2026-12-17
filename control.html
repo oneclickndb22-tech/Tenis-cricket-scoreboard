@@ -403,11 +403,17 @@ function bowler(){
 
   return x.bowl[name];
 }
-
+function clearForNewOver(x){
+  if(!Array.isArray(x.last)) x.last=[];
+  if(x.balls>0 && x.balls%6===0){
+    x.last=[];
+  }
+}
 function addRun(r){
  if(!ready())return;
  pushHistory();
  let x=current(),p=batter(),b=bowler();
+  clearForNewOver(x);
  x.runs+=r;p.r+=r;p.b++;b.r+=r;
  if(r===4)p.f++;
  if(r===6)p.s++;
@@ -423,6 +429,7 @@ function addExtra(type){
  if(!ready())return;
  pushHistory();
  let x=current(),b=bowler();
+  clearForNewOver(x);
  if(type==="WD"){
   x.runs++;b.r++;x.last.push("WD");swapStrike();
  }else if(type==="NB"){
@@ -437,7 +444,7 @@ function addExtra(type){
 function addWicket(){
  if(!ready())return;
  pushHistory();
- let x=current(),p=batter(),b=bowler();
+ let x=current()clearForNewOver(x);,p=batter(),b=bowler();
  p.b++;p.out=true;x.wickets++;b.w++;
  legalBall();x.last.push("W");checkEnd();save();
  document.getElementById("nextBatter").value="";
