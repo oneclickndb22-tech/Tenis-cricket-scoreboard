@@ -410,30 +410,82 @@ function renderEmpty(){
  $("setupStatus").textContent="NO MATCH IN DATABASE";
  $("freeHitStatus").textContent="";
 }
-function createMatch(){
- if(!remoteReady){alert("Firebase अजून Connect झालेले नाही.");return;}
- const A=$("teamA").value.trim()||"TEAM A";
- const B=$("teamB").value.trim()||"TEAM B";
- const first=$("first").value,other=first==="A"?"B":"A";
- const overs=Math.max(1,Math.min(50,Number($("overs").value)||6));
- const namesA=$("playersA").value.split("\n").map(v=>v.trim()).filter(Boolean);
- const namesB=$("playersB").value.split("\n").map(v=>v.trim()).filter(Boolean);
- if(namesA.length<2||namesB.length<2){alert("दोन्ही टीममध्ये कमीत कमी 2 खेळाडूंची नावे टाका.");return;}
- if(match&&!match.finished&&!confirm("सध्याचा सामना बदलून नवीन सामना तयार करायचा?"))return;
- pushHistory();
- match={
-  teams:{A:{name:A,logo:""},B:{name:B,logo:""}},
-  overs,toss:$("toss").value,first,innings:1,
-  xi:{A:namesA.slice(0,11),B:namesB.slice(0,11)},
-  data:[freshInnings(first),freshInnings(other)],
-  players:{s:"",n:"",b:""},finished:false,result:"",
-  freeHit:false,drs:{A:2,B:2},meta:{stage:$("stage").value,group:$("groupName").value},
-  createdAt:Date.now(),archived:false,review:null
+function watchMatch(id){
+ if(activeMatchRef&&activeMatchListener){
+  activeMatchRef.off("value",activeMatchListener);
+ }
+
+ matchId=id||"current";
+ matchRef=matchId==="current"
+  ?legacyMatchRef
+  :matchesRef.child(matchId);
+
+ activeMatchRef=matchRef;
+ remoteReady=false;
+
+ activeMatchListener=snap=>{
+  match=snap.val();
+  remoteReady=true;
+
+  if(match){
+   restoreSetup();
+   refreshSelectors();
+   render();
+  }else{
+   renderEmpty();
+  }
  };
- lastWicket=null;
- refreshSelectors();save();
- $("setupStatus").textContent="MATCH CREATED";
+
+ activeMatchRef.on("value",activeMatchListener,error=>{
+  alert("Database error: "+error.message);
+ });
 }
+
+auth.onAuthStateChanged(user=>{
+ if(user){
+  $("loginBox").style.display="none";
+  $("app").style.display="block";
+
+  liveMatchRef.off("value");
+
+  liveMatchRef.on("value",snap=>{
+   liveMatchId=snap.val();
+   watchMatch(liveMatchId||"current");
+  });
+
+  tournamentRef.on("value",snap=>{
+   tournament=snap.val()||{
+    groups:{A:[],B:[]},
+    standings:{},
+    semiFinals:{},
+    finalists:[],
+    champion:""
+   };
+
+   tournamentReady=true;
+   renderTournament();
+  });
+
+  loadHistory();
+
+ }else{
+  liveMatchRef.off("value");
+
+  if(activeMatchRef&&activeMatchListener){
+   activeMatchRef.off("value",activeMatchListener);
+  }
+
+  activeMatchRef=null;
+  activeMatchListener=null;
+
+  $("loginBox").style.display="block";
+  $("app").style.display="none";
+  $("loginStatus").textContent="Please login.";
+
+  match=null;
+  remoteReady=false;
+ }
+});
 function fillSelect(id,items){
  const el=$(id);el.innerHTML='<option value="">Select Player</option>';
  (items||[]).forEach(name=>{
