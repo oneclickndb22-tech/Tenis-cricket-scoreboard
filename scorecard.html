@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gramin Cricket Spardha - Scorecard</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080d1b;
+ color:#fff;
+ font-family:Arial,Helvetica,sans-serif;
+}
+#page{
+ max-width:1600px;
+ margin:auto;
+ padding:28px;
+}
+.header{
+ background:linear-gradient(110deg,#171b42,#29205c,#111c3b);
+ border:1px solid #51468c;
+ border-radius:16px;
+ padding:25px 30px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.brand{
+ font-size:28px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+.sub{
+ color:#b9b5e5;
+ font-size:13px;
+ margin-top:7px;
+ letter-spacing:3px;
+}
+.live{
+ color:#fff;
+ background:#c62945;
+ padding:9px 17px;
+ border-radius:30px;
+ font-weight:bold;
+ font-size:13px;
+}
+.matchInfo{
+ margin-top:18px;
+ background:#111a30;
+ border-radius:12px;
+ padding:18px 22px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.matchTitle{font-size:20px;font-weight:bold}
+.matchStage{color:#aaaed0;font-size:13px;margin-top:5px}
+.scoreBox{
+ margin-top:20px;
+ padding:25px;
+ background:linear-gradient(110deg,#171e3e,#27225b);
+ border:1px solid #51468c;
+ border-radius:15px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.teamName{
+ font-size:23px;
+ font-weight:900;
+}
+.bigScore{
+ font-size:47px;
+ font-weight:900;
+ text-align:center;
+}
+.overs{
+ text-align:center;
+ color:#c4c5e5;
+ margin-top:5px;
+ font-size:15px;
+}
+.tabs{
+ display:flex;
+ gap:12px;
+ margin:22px 0;
+}
+.tab{
+ background:#19233d;
+ border:1px solid #39476d;
+ color:#fff;
+ padding:13px 24px;
+ border-radius:8px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.tab.active{
+ background:#6246bd;
+ border-color:#9475ff;
+}
+.section{
+ background:#111a30;
+ border:1px solid #283754;
+ border-radius:13px;
+ margin-top:18px;
+ overflow:hidden;
+}
+.sectionTitle{
+ padding:17px 21px;
+ background:#1b2744;
+ font-size:18px;
+ font-weight:900;
+ border-bottom:1px solid #354260;
+}
+table{
+ width:100%;
+ border-collapse:collapse;
+}
+th{
+ background:#151f38;
+ color:#aaaed0;
+ text-align:right;
+ padding:14px 13px;
+ font-size:12px;
+ letter-spacing:.5px;
+}
+th:first-child,td:first-child{text-align:left}
+td{
+ padding:15px 13px;
+ border-bottom:1px solid #26334d;
+ text-align:right;
+ font-size:14px;
+}
+td:first-child{
+ font-weight:bold;
+ color:#fff;
+}
+tr:last-child td{border-bottom:0}
+.highlight{color:#d4c5ff;font-weight:bold}
+.summary{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:15px;
+ margin-top:18px;
+}
+.summaryBox{
+ background:#111a30;
+ border:1px solid #283754;
+ padding:20px;
+ border-radius:12px;
+}
+.summaryLabel{
+ color:#aeb5d2;
+ font-size:12px;
+ text-transform:uppercase;
+ letter-spacing:1px;
+}
+.summaryValue{
+ font-size:25px;
+ font-weight:900;
+ margin-top:9px;
+}
+.fow{
+ padding:18px 22px;
+ color:#d4d8ed;
+ font-size:14px;
+ line-height:1.8;
+}
+.status{
+ text-align:center;
+ padding:20px;
+ color:#9ea9c7;
+}
+.footer{
+ text-align:center;
+ padding:25px;
+ color:#747f9d;
+ font-size:12px;
+ letter-spacing:2px;
+}
+@media(max-width:700px){
+ #page{padding:10px}
+ .header{padding:18px}
+ .brand{font-size:19px}
+ .sub{font-size:9px}
+ .matchInfo{padding:13px}
+ .matchTitle{font-size:15px}
+ .scoreBox{padding:17px 10px}
+ .teamName{font-size:15px}
+ .bigScore{font-size:29px}
+ th,td{padding:11px 7px;font-size:11px}
+ .sectionTitle{font-size:15px}
+ .summaryBox{padding:12px}
+ .summaryValue{font-size:19px}
+ .tab{padding:11px 14px;font-size:12px}
+}
+</style>
+</head>
+
+<body>
+<div id="page">
+
+ <div class="header">
+  <div>
+   <div class="brand">GRAMIN CRICKET SPARDHA</div>
+   <div class="sub">OFFICIAL MATCH SCORECARD</div>
+  </div>
+  <div class="live" id="liveStatus">● CONNECTING</div>
+ </div>
+
+ <div class="matchInfo">
+  <div>
+   <div class="matchTitle" id="matchTitle">CRICKET MATCH</div>
+   <div class="matchStage" id="matchStage">LIVE MATCH CENTER</div>
+  </div>
+  <div id="inningsStatus">LIVE</div>
+ </div>
+
+ <div class="scoreBox">
+  <div>
+   <div class="teamName" id="teamName">TEAM</div>
+   <div class="overs" id="teamOvers">INNINGS</div>
+  </div>
+  <div>
+   <div class="bigScore" id="totalScore">0/0</div>
+   <div class="overs" id="totalOvers">0.0 Overs</div>
+  </div>
+  <div style="text-align:right">
+   <div class="teamName" id="opponentName">OPPONENT</div>
+   <div class="overs">OPPOSITION</div>
+  </div>
+ </div>
+
+ <div class="tabs">
+  <button class="tab active" id="tab1" onclick="showInnings(0)">1st INNINGS</button>
+  <button class="tab" id="tab2" onclick="showInnings(1)">2nd INNINGS</button>
+ </div>
+
+ <div class="section">
+  <div class="sectionTitle">BATSMAN SCORECARD</div>
+  <div style="overflow-x:auto">
+   <table>
+    <thead>
+     <tr>
+      <th>BATSMAN</th>
+      <th>R</th>
+      <th>B</th>
+      <th>4s</th>
+      <th>6s</th>
+      <th>SR</th>
+      <th>STATUS</th>
+     </tr>
+    </thead>
+    <tbody id="battingBody">
+     <tr><td colspan="7" class="status">Waiting for match data...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <div class="section">
+  <div class="sectionTitle">BOWLING SCORECARD</div>
+  <div style="overflow-x:auto">
+   <table>
+    <thead>
+     <tr>
+      <th>BOWLER</th>
+      <th>O</th>
+      <th>M</th>
+      <th>R</th>
+      <th>W</th>
+      <th>ECON</th>
+     </tr>
+    </thead>
+    <tbody id="bowlingBody">
+     <tr><td colspan="6" class="status">Waiting for match data...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <div class="summary">
+  <div class="summaryBox">
+   <div class="summaryLabel">TOTAL RUNS</div>
+   <div class="summaryValue" id="sumRuns">0</div>
+  </div>
+  <div class="summaryBox">
+   <div class="summaryLabel">TOTAL WICKETS</div>
+   <div class="summaryValue" id="sumWickets">0</div>
+  </div>
+  <div class="summaryBox">
+   <div class="summaryLabel">EXTRAS</div>
+   <div class="summaryValue" id="sumExtras">—</div>
+  </div>
+ </div>
+
+ <div class="section">
+  <div class="sectionTitle">FALL OF WICKETS</div>
+  <div class="fow" id="fallWickets">
+   Fall of wickets data not available.
+  </div>
+ </div>
+
+ <div class="footer">
+  GRAMIN CRICKET SPARDHA • OFFICIAL LIVE SCORECARD
+ </div>
+</div>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyDwM4o9wY52vMZ3RyEM1umC8i8ZuG6j4WQ",
+ authDomain: "gramin-cricket-live.firebaseapp.com",
+ databaseURL: "https://gramin-cricket-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "gramin-cricket-live",
+ storageBucket: "gramin-cricket-live.firebasestorage.app",
+ messagingSenderId: "865895897249",
+ appId: "1:865895897249:web:d0fd7270a2f0b6131538e0",
+ measurementId: "G-PT70XTRSPL"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+const matchRef=db.ref("matches/current");
+
+let match=null;
+let selectedInnings=0;
+
+function getOvers(balls){
+ return Math.floor(balls/6)+"."+(balls%6);
+}
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function showInnings(i){
+ selectedInnings=i;
+ render();
+}
+
+function render(){
+ if(!match)return;
+
+ const data=match.data||[];
+ const x=data[selectedInnings];
+
+ document.getElementById("tab1").classList.toggle("active",selectedInnings===0);
+ document.getElementById("tab2").classList.toggle("active",selectedInnings===1);
+
+ if(!x){
+  document.getElementById("battingBody").innerHTML=
+   '<tr><td colspan="7" class="status">Innings not started</td></tr>';
+  document.getElementById("bowlingBody").innerHTML=
+   '<tr><td colspan="6" class="status">Innings not started</td></tr>';
+  return;
+ }
+
+ const teamKey=x.team;
+ const team=match.teams?.[teamKey]?.name||teamKey||"TEAM";
+ const opponentKey=teamKey==="A"?"B":"A";
+ const opponent=match.teams?.[opponentKey]?.name||opponentKey;
+
+ document.getElementById("teamName").textContent=team;
+ document.getElementById("opponentName").textContent=opponent;
+ document.getElementById("teamOvers").textContent=
+  selectedInnings===0?"FIRST INNINGS":"SECOND INNINGS";
+ document.getElementById("totalScore").textContent=
+  (x.runs||0)+"/"+(x.wickets||0);
+ document.getElementById("totalOvers").textContent=
+  getOvers(x.balls||0)+" Overs";
+ document.getElementById("sumRuns").textContent=x.runs||0;
+ document.getElementById("sumWickets").textContent=x.wickets||0;
+
+ document.getElementById("matchTitle").textContent=
+  team+" vs "+opponent;
+ document.getElementById("matchStage").textContent=
+  (match.stage||"CRICKET MATCH")+
+  (match.group?" • GROUP "+match.group:"");
+
+ document.getElementById("inningsStatus").textContent=
+  match.finished?"MATCH FINISHED":(x.done?"INNINGS COMPLETE":"LIVE");
+
+ // Batting
+ const bat=x.bat||{};
+ const batNames=Object.keys(bat);
+ const battingBody=document.getElementById("battingBody");
+
+ if(!batNames.length){
+  battingBody.innerHTML=
+   '<tr><td colspan="7" class="status">No batting data yet</td></tr>';
+ }else{
+  battingBody.innerHTML=batNames.map(name=>{
+   const p=bat[name]||{};
+   const runs=Number(p.r||0);
+   const balls=Number(p.b||0);
+   const sr=balls?(runs/balls*100).toFixed(2):"0.00";
+   const status=p.out?
+    (p.dismissal||"OUT"):
+    (runs||balls?"NOT OUT":"—");
+
+   return `<tr>
+    <td>${safe(name)}</td>
+    <td class="highlight">${runs}</td>
+    <td>${balls}</td>
+    <td>${p.f||0}</td>
+    <td>${p.s||0}</td>
+    <td>${sr}</td>
+    <td>${safe(status)}</td>
+   </tr>`;
+  }).join("");
+ }
+
+ // Bowling
+ const bowl=x.bowl||{};
+ const bowlNames=Object.keys(bowl);
+ const bowlingBody=document.getElementById("bowlingBody");
+
+ if(!bowlNames.length){
+  bowlingBody.innerHTML=
+   '<tr><td colspan="6" class="status">No bowling data yet</td></tr>';
+ }else{
+  bowlingBody.innerHTML=bowlNames.map(name=>{
+   const p=bowl[name]||{};
+   const balls=Number(p.b||0);
+   const runs=Number(p.r||0);
+   const overs=getOvers(balls);
+   const economy=balls?(runs/(balls/6)).toFixed(2):"0.00";
+
+   return `<tr>
+    <td>${safe(name)}</td>
+    <td>${overs}</td>
+    <td>—</td>
+    <td>${runs}</td>
+    <td class="highlight">${p.w||0}</td>
+    <td>${economy}</td>
+   </tr>`;
+  }).join("");
+ }
+
+ // Extras are shown only when the control panel stores them.
+ const extras=x.extras;
+ document.getElementById("sumExtras").textContent=
+  extras===undefined?"—":
+  (typeof extras==="object"?
+   Object.values(extras).reduce((a,b)=>a+Number(b||0),0):
+   Number(extras||0));
+
+ // Fall of wickets, if stored by the control panel.
+ const fow=x.fallOfWickets||x.fow||[];
+ document.getElementById("fallWickets").textContent=
+  Array.isArray(fow)&&fow.length?
+  fow.map(w=>typeof w==="object"?
+   `${w.score||""} (${w.player||w.name||""}, ${w.over||""})`:
+   String(w)).join("  •  "):
+  "Fall of wickets data is not recorded in the current match data.";
+
+ // Second innings target
+ if(selectedInnings===1&&data[0]){
+  document.getElementById("teamOvers").textContent=
+   "TARGET: "+(Number(data[0].runs||0)+1);
+ }
+}
+
+matchRef.on("value",snap=>{
+ match=snap.val();
+ document.getElementById("liveStatus").textContent=
+  match?"● LIVE CONNECTED":"● NO MATCH DATA";
+
+ if(match){
+  selectedInnings=Math.max(0,Math.min(
+   selectedInnings,(match.data||[]).length-1
+  ));
+  render();
+ }else{
+  document.getElementById("matchTitle").textContent="NO MATCH";
+ }
+},error=>{
+ document.getElementById("liveStatus").textContent="● CONNECTION ERROR";
+ console.error(error);
+});
+</script>
+</body>
+</html>
