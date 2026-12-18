@@ -33,7 +33,8 @@ button{
  font-size:15px;font-weight:bold;cursor:pointer;color:white;
  background:linear-gradient(90deg,#087cff,#702cff)
 }
-.card:last-child button{background:linear-gradient(90deg,#762cff,#d000c8)}
+.card:nth-child(2) button{background:linear-gradient(90deg,#762cff,#d000c8)}
+.card:nth-child(3) button{background:linear-gradient(90deg,#b77b16,#e6b936)}
 .footer{text-align:center;color:#7888bb;font-size:12px;margin-top:30px}
 @media(max-width:600px){.cards{grid-template-columns:1fr}.logo{font-size:27px}}
 </style>
@@ -54,13 +55,22 @@ button{
    <p>टीम सेटअप, खेळाडू, टॉस आणि Live Scoring नियंत्रित करा.</p>
    <button onclick="location.href='control.html'">OPEN CONTROL PANEL</button>
   </div>
+
   <div class="card">
    <div class="icon">📺</div>
    <h2>LIVE SCOREBOARD</h2>
    <p>Live Match Graphics आणि OBS Broadcast Scoreboard पाहा.</p>
    <button onclick="window.open('scoreboard.html','_blank')">OPEN LIVE SCOREBOARD</button>
   </div>
+
+  <div class="card">
+   <div class="icon">🏆</div>
+   <h2>FULL SCORECARD</h2>
+   <p>दोन्ही डावांचे Batting आणि Bowling Scorecard पाहा.</p>
+   <button onclick="location.href='scorecard.html'">OPEN FULL SCORECARD</button>
+  </div>
  </div>
+
  <div class="footer">ग्रामीण क्रिकेट स्पर्धा • LIVE BROADCAST SYSTEM</div>
 </div>
 </body>
