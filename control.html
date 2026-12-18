@@ -2000,24 +2000,30 @@ function getTournamentPlayerStats() {
 
           if (!bestBowl || w > bestBowl.wickets ||
               (w === bestBowl.wickets && r < bestBowl.runs)) {
-            bestBowl = {
-              name, team: bowlTeam,
-              wickets: w, runs: r
-            };
+           bestBowl = {
+  name, team: bowlTeam,
+  wickets: w, runs: r,
+  balls: Number(p.balls || 0)
+};
           }
         });
       });
     });
 
-    const list = Object.values(totals);
+   const list = Object.values(totals);
 
-    list.forEach(p => {
-      p.matches = p.matches.size;
-      p.average = p.outs ? p.runs / p.outs : p.runs;
-      p.strikeRate = p.balls ? p.runs * 100 / p.balls : 0;
-      p.economy = p.bowlBalls
-        ? p.bowlRuns * 6 / p.bowlBalls : 0;
-    });
+list.forEach(p => {
+  p.matches = p.matches.size;
+  p.average = p.outs ? p.runs / p.outs : p.runs;
+  p.strikeRate = p.balls ? p.runs * 100 / p.balls : 0;
+
+  p.economy = p.bowlBalls
+    ? p.bowlRuns * 6 / p.bowlBalls : 0;
+
+  p.overs =
+    Math.floor(p.bowlBalls / 6) + "." +
+    (p.bowlBalls % 6);
+});
 
     const batting = [...list].sort((a, b) => b.runs - a.runs);
     const bowling = [...list].sort((a, b) =>
@@ -2050,8 +2056,8 @@ function getTournamentPlayerStats() {
 
     $("mostWickets").innerHTML = table(
       bowling.slice(0, 10),
-      ["PLAYER", "TEAM", "WICKETS", "RUNS"],
-      p => [p.name, p.team, p.wickets, p.bowlRuns]
+     ["PLAYER", "TEAM", "OVERS", "WICKETS", "RUNS"],
+p => [p.name, p.team, p.overs, p.wickets, p.bowlRuns]
     );
 
     $("highestScore").innerHTML = highest
