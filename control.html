@@ -200,6 +200,55 @@ hr{border:0;border-top:1px solid #344c89;margin:15px 0}
 <button class="primary" onclick="saveTournamentTeams()">SAVE GROUP TEAMS</button>
 <div id="pointsTables"></div>
 <hr>
+
+<h3>📅 TOURNAMENT MATCH SCHEDULE</h3>
+<p class="small">स्पर्धेतील सर्व सामने आधीच Schedule करा.</p>
+
+<div class="grid">
+ <div>
+  <label>MATCH DATE</label>
+  <input type="date" id="scheduleDate">
+ </div>
+
+ <div>
+  <label>MATCH TIME</label>
+  <input type="time" id="scheduleTime">
+ </div>
+
+ <div>
+  <label>TEAM A</label>
+  <select id="scheduleTeamA"></select>
+ </div>
+
+ <div>
+  <label>TEAM B</label>
+  <select id="scheduleTeamB"></select>
+ </div>
+
+ <div>
+  <label>MATCH STAGE</label>
+  <select id="scheduleStage">
+   <option value="Group">Group Match</option>
+   <option value="Semi Final">Semi Final</option>
+   <option value="Final">Final</option>
+  </select>
+ </div>
+
+ <div>
+  <label>GROUP</label>
+  <select id="scheduleGroup">
+   <option value="A">Group A</option>
+   <option value="B">Group B</option>
+  </select>
+ </div>
+</div>
+
+<button class="primary" onclick="addScheduledMatch()">
+ ADD MATCH TO SCHEDULE
+</button>
+
+<div id="scheduleList"></div>
+ <hr>
 <h3>SEMI FINAL SELECTION</h3>
 <div class="grid">
 <div><label>SEMI FINAL 1 — TEAM 1</label><select id="sf1a"></select></div>
