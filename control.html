@@ -2003,7 +2003,7 @@ function getTournamentPlayerStats() {
            bestBowl = {
   name, team: bowlTeam,
   wickets: w, runs: r,
-  balls: Number(p.balls || 0)
+  balls: Number(p.bowlBalls || 0)
 };
           }
         });
@@ -2065,28 +2065,31 @@ p => [p.name, p.team, p.overs, p.wickets, p.bowlRuns]
         safe(highest.name) + " — " + safe(highest.team) + "</p>"
       : "No Data Available";
 
-    $("bestBowling").innerHTML = bestBowl
-      ? "<h3>" + safe(bestBowl.wickets) + "/" +
-        safe(bestBowl.runs) + "</h3><p>" +
-        safe(bestBowl.name) + " — " +
-        safe(bestBowl.team) + "</p>"
-      : "No Data Available";
+   $("bestBowling").innerHTML = bestBowl
+  ? "<h3>" + safe(bestBowl.wickets) + "/" +
+    safe(bestBowl.runs) + "</h3><p>" +
+    safe(bestBowl.name) + " — " +
+    safe(bestBowl.team) + "</p><p>Overs: " +
+    Math.floor(bestBowl.balls / 6) + "." +
+    (bestBowl.balls % 6) + "</p>"
+  : "No Data Available";
+ $("allPlayerStats").innerHTML = table(
+  batting,
+  ["PLAYER", "TEAM", "MAT", "RUNS", "HS",
+   "AVG", "SR", "4s", "6s", "OVERS",
+   "WKTS", "BOWL RUNS", "ECON"],
+  p => [
+    p.name, p.team, p.matches, p.runs,
+    p.highest, p.average.toFixed(2),
+    p.strikeRate.toFixed(2),
+    p.fours, p.sixes, p.overs,
+    p.wickets, p.bowlRuns,
+    p.economy.toFixed(2)
+  ]
+);
 
-    $("allPlayerStats").innerHTML = table(
-      batting,
-      ["PLAYER", "TEAM", "MAT", "RUNS", "HS",
-       "AVG", "SR", "4s", "6s", "WKTS", "ECON"],
-      p => [
-        p.name, p.team, p.matches, p.runs,
-        p.highest, p.average.toFixed(2),
-        p.strikeRate.toFixed(2),
-        p.fours, p.sixes, p.wickets,
-        p.economy.toFixed(2)
-      ]
-    );
-
-    console.log("ALL PLAYER STATS UPDATED");
-  }).catch(e => console.error("Player Stats Error:", e));
+console.log("ALL PLAYER STATS UPDATED");
+}).catch(e => console.error("Player Stats Error:", e));
 }
 </script>
 <!-- PART 3K END -->
