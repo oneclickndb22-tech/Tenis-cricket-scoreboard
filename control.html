@@ -974,6 +974,8 @@ function renderTournament(){
  $("pointsTables").innerHTML=html;
 
  const all=[...(tournament.groups?.A||[]),...(tournament.groups?.B||[])];
+ fillSelect("scheduleTeamA",all);
+fillSelect("scheduleTeamB",all);
 
  ["sf1a","sf1b","sf2a","sf2b","final1","final2"].forEach(id=>fillSelect(id,all));
 
