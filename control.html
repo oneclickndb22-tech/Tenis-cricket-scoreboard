@@ -901,25 +901,49 @@ function saveTournamentTeams(){
 }
 function renderTournament(){
  if(!tournamentReady)return;
+
  $("groupATeams").value=(tournament.groups?.A||[]).join("\n");
  $("groupBTeams").value=(tournament.groups?.B||[]).join("\n");
+
  const standings=tournament.standings||{};
  let html="";
+
  ["A","B"].forEach(g=>{
   html+="<h3>GROUP "+g+" POINTS TABLE</h3><div class='tablewrap'><table><tr><th>TEAM</th><th>PLAYED</th><th>W</th><th>L</th><th>PTS</th></tr>";
-  const rows=Object.values(standings).filter(v=>v.group===g).sort((a,b)=>b.points-a.points||b.wins-a.wins);
-  rows.forEach(v=>html+="<tr><td>"+safe(v.team)+"</td><td>"+v.played+"</td><td>"+v.wins+"</td><td>"+v.losses+"</td><td>"+v.points+"</td></tr>");
+
+  const rows=Object.values(standings)
+   .filter(v=>v.group===g)
+   .sort((a,b)=>b.points-a.points||b.wins-a.wins);
+
+  rows.forEach(v=>{
+   html+="<tr><td>"+safe(v.team)+"</td><td>"+v.played+"</td><td>"+v.wins+"</td><td>"+v.losses+"</td><td>"+v.points+"</td></tr>";
+  });
+
   html+="</table></div>";
  });
+
  $("pointsTables").innerHTML=html;
+
  const all=[...(tournament.groups?.A||[]),...(tournament.groups?.B||[])];
+
  ["sf1a","sf1b","sf2a","sf2b","final1","final2"].forEach(id=>fillSelect(id,all));
+
  const sf=tournament.semiFinals||{};
- $("sf1a").value=sf.sf1a||"";$("sf1b").value=sf.sf1b||"";
- $("sf2a").value=sf.sf2a||"";$("sf2b").value=sf.sf2b||"";
+
+ $("sf1a").value=sf.sf1a||"";
+ $("sf1b").value=sf.sf1b||"";
+ $("sf2a").value=sf.sf2a||"";
+ $("sf2b").value=sf.sf2b||"";
+
  $("final1").value=tournament.finalists?.[0]||"";
  $("final2").value=tournament.finalists?.[1]||"";
- $("champion").textContent=tournament.champion?"🏆 CHAMPION: "+tournament.champion:"";
+
+ $("champion").textContent=tournament.champion
+  ?"🏆 CHAMPION: "+tournament.champion
+  :"";
+
+ // Tournament Schedule
+ renderSchedule();
 }
 function saveSemiFinals(){
  tournament.semiFinals={sf1a:$("sf1a").value,sf1b:$("sf1b").value,sf2a:$("sf2a").value,sf2b:$("sf2b").value};
