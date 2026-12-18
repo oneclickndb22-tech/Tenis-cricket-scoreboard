@@ -761,19 +761,52 @@ function archiveMatch(){
 }
 function updateStandings(m){
  if(m.meta?.stage!=="Group")return Promise.resolve();
- const winner=m.result?.includes("WON THE MATCH")?(m.result.startsWith(m.teams.A.name)?m.teams.A.name:m.teams.B.name):"";
+
+ const winner=m.result?.includes("WON THE MATCH")
+  ?(m.result.startsWith(m.teams.A.name)?m.teams.A.name:m.teams.B.name)
+  :"";
+
  if(!winner)return Promise.resolve();
+
  const group=m.meta.group||"A";
  const standings=tournament.standings||{};
+ const processed=tournament.processedMatches||{};
+
+ // एकाच मॅचचे गुण पुन्हा मोजू नका
+ if(processed[matchId])return Promise.resolve();
+
  [m.teams.A.name,m.teams.B.name].forEach(n=>{
-  if(!standings[n])standings[n]={team:n,played:0,wins:0,losses:0,points:0};
+  if(!standings[n]){
+   standings[n]={
+    team:n,
+    played:0,
+    wins:0,
+    losses:0,
+    points:0
+   };
+  }
+
   standings[n].played++;
-  if(n===winner){standings[n].wins++;standings[n].points+=2;}
-  else standings[n].losses++;
+
+  if(n===winner){
+   standings[n].wins++;
+   standings[n].points+=2;
+  }else{
+   standings[n].losses++;
+  }
+
   standings[n].group=group;
  });
+
+ processed[matchId]=true;
+
  tournament.standings=standings;
- return tournamentRef.update({standings});
+ tournament.processedMatches=processed;
+
+ return tournamentRef.update({
+  standings,
+  processedMatches:processed
+ });
 }
 function render(){
  if(!match)return;
