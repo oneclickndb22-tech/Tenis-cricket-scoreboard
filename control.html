@@ -321,11 +321,21 @@ function pushHistory(){
 }
 function save(){
  if(!match||!remoteReady)return;
+
  match.updatedAt=Date.now();
+
  localStorage.setItem("tennisBroadcastV1",JSON.stringify(match));
+
  if(channel)channel.postMessage(match);
- matchRef.set(match).then(()=>{$("setupStatus").textContent="FIREBASE LIVE — SAVED";})
- .catch(e=>alert("Firebase Save Error: "+e.message));
+
+ matchRef.set(match)
+ .then(()=>{
+  $("setupStatus").textContent="FIREBASE LIVE — SAVED";
+ })
+ .catch(e=>{
+  alert("Firebase Save Error: "+e.message);
+ });
+
  render();
 }
 function restoreSetup(){
