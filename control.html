@@ -687,11 +687,53 @@ function undo(){
  refreshSelectors();save();
 }
 function resetMatch(){
- if(!confirm("सध्याचा सामना Reset करायचा? Match History मधील जुने सामने राहतील."))return;
- match=null;lastWicket=null;
- localStorage.removeItem("tennisBroadcastV1");
- if(channel)channel.postMessage({reset:true});
- matchRef.set(null).then(renderEmpty).catch(e=>alert(e.message));
+ if(!match||!matchRef){
+  alert("सध्या कोणताही सामना निवडलेला नाही.");
+  return;
+ }
+
+ if(!confirm("सध्याचा सामना Reset करायचा? जुना Match History सुरक्षित राहील."))return;
+
+ const oldMatch=match;
+
+ const first=oldMatch.first;
+ const other=first==="A"?"B":"A";
+
+ const resetData={
+  ...oldMatch,
+  innings:1,
+  data:[
+   freshInnings(first),
+   freshInnings(other)
+  ],
+  players:{s:"",n:"",b:""},
+  finished:false,
+  result:"",
+  freeHit:false,
+  drs:{A:2,B:2},
+  archived:false,
+  review:null,
+  updatedAt:Date.now()
+ };
+
+ match=resetData;
+ lastWicket=null;
+ undoStack=[];
+
+ localStorage.setItem("tennisBroadcastV1",JSON.stringify(match));
+
+ if(channel)channel.postMessage(match);
+
+ matchRef.set(resetData)
+ .then(()=>{
+  restoreSetup();
+  refreshSelectors();
+  render();
+  $("setupStatus").textContent="MATCH RESET — READY";
+ })
+ .catch(e=>{
+  alert("Reset Error: "+e.message);
+ });
 }
 function archiveMatch(){
  if(!match||match.archived||!match.finished)return;
