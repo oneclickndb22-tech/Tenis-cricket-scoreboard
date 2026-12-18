@@ -855,17 +855,49 @@ $("nextBatter").addEventListener("change",function(){
 
 // Tournament management
 function saveTournamentTeams(){
- if(!tournamentReady){alert("Tournament database अजून load होत आहे.");return;}
+ if(!tournamentReady){
+  alert("Tournament database अजून load होत आहे.");
+  return;
+ }
+
  const A=$("groupATeams").value.split("\n").map(v=>v.trim()).filter(Boolean);
  const B=$("groupBTeams").value.split("\n").map(v=>v.trim()).filter(Boolean);
- if(A.length<2||B.length<2){alert("दोन्ही Group मध्ये किमान 2 टीम टाका.");return;}
+
+ if(A.length<2||B.length<2){
+  alert("दोन्ही Group मध्ये किमान 2 टीम टाका.");
+  return;
+ }
+
+ if(new Set([...A,...B]).size!==A.length+B.length){
+  alert("एकाच टीमचे नाव दोनदा किंवा दोन्ही Group मध्ये टाकू नका.");
+  return;
+ }
+
  tournament.groups={A,B};
  tournament.standings=tournament.standings||{};
- [...A,...B].forEach((n,i)=>{
-  if(!tournament.standings[n])tournament.standings[n]={team:n,played:0,wins:0,losses:0,points:0,group:A.includes(n)?"A":"B"};
+
+ [...A,...B].forEach(n=>{
+  if(!tournament.standings[n]){
+   tournament.standings[n]={
+    team:n,
+    played:0,
+    wins:0,
+    losses:0,
+    points:0,
+    group:A.includes(n)?"A":"B"
+   };
+  }else{
+   tournament.standings[n].group=A.includes(n)?"A":"B";
+  }
  });
- tournamentRef.set(tournament).then(()=>{alert("Group Teams Saved!");renderTournament();})
- .catch(e=>alert(e.message));
+
+ tournamentRef.update({
+  groups:tournament.groups,
+  standings:tournament.standings
+ }).then(()=>{
+  alert("Group Teams Saved!");
+  renderTournament();
+ }).catch(e=>alert(e.message));
 }
 function renderTournament(){
  if(!tournamentReady)return;
