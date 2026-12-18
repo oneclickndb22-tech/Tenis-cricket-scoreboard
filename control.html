@@ -948,7 +948,96 @@ function saveTournamentTeams(){
   renderTournament();
  }).catch(e=>alert(e.message));
 }
-function renderTournament(){
+function renderSchedule(){
+ scheduleRef.once("value").then(snap=>{
+  const items=snap.val()||{};
+
+  const list=Object.entries(items).sort((a,b)=>{
+   return (a[1].date+" "+a[1].time)
+    .localeCompare(b[1].date+" "+b[1].time);
+  });
+
+  let html="";
+
+  if(!list.length){
+   html="<p class='muted'>अजून कोणताही सामना Schedule केलेला नाही.</p>";
+  }
+
+  list.forEach(([id,m])=>{
+   html+=`
+    <div class="card">
+     <h3>${safe(m.teamA)} VS ${safe(m.teamB)}</h3>
+     <p>📅 ${safe(m.date)} | ⏰ ${safe(m.time)}</p>
+     <p>${safe(m.stage)} | ${safe(m.group)}</p>
+     <p><b>STATUS: ${safe(m.status||"Upcoming")}</b></p>
+    </div>
+   `;
+  });
+
+  $("scheduleList").innerHTML=html;
+ }).catch(e=>alert("Schedule Load Error: "+e.message));
+}
+
+
+function addScheduledMatch(){
+ if(!tournamentReady){
+  alert("Tournament database अजून load होत आहे.");
+  return;
+ }
+
+ const date=$("scheduleDate").value;
+ const time=$("scheduleTime").value;
+ const teamA=$("scheduleTeamA").value;
+ const teamB=$("scheduleTeamB").value;
+ const stage=$("scheduleStage").value;
+ const group=$("scheduleGroup").value;
+
+ if(!date||!time||!teamA||!teamB){
+  alert("Date, Time आणि दोन्ही टीम निवडा.");
+  return;
+ }
+
+ if(teamA===teamB){
+  alert("दोन्ही टीम वेगळ्या असाव्यात.");
+  return;
+ }
+
+ scheduleRef.once("value").then(snap=>{
+  const existing=snap.val()||{};
+
+  const duplicate=Object.values(existing).some(m=>
+   m.date===date&&
+   (m.teamA===teamA||m.teamB===teamA||
+    m.teamA===teamB||m.teamB===teamB)
+  );
+
+  if(duplicate){
+   alert("या दिवशी यापैकी एका टीमचा सामना आधीच Schedule आहे.");
+   return;
+  }
+
+  const newRef=scheduleRef.push();
+
+  return newRef.set({
+   date,
+   time,
+   teamA,
+   teamB,
+   stage,
+   group,
+   status:"Upcoming",
+   matchId:"",
+   createdAt:Date.now()
+  }).then(()=>{
+   $("scheduleStatus")?.textContent;
+   alert("Match Schedule Successfully Saved!");
+   renderSchedule();
+  });
+ }).catch(e=>{
+  alert("Schedule Save Error: "+e.message);
+ });
+}
+ function renderTournament(){
  if(!tournamentReady)return;
 
  $("groupATeams").value=(tournament.groups?.A||[]).join("\n");
