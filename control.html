@@ -737,13 +737,27 @@ function resetMatch(){
 }
 function archiveMatch(){
  if(!match||match.archived||!match.finished)return;
+
  match.archived=true;
  match.completedAt=Date.now();
- matchRef.set(match);
+
  const record=JSON.parse(JSON.stringify(match));
- historyRef.push(record).then(()=>updateStandings(record))
- .then(loadHistory)
- .catch(e=>alert("History Save Error: "+e.message));
+
+ matchRef.set(match)
+ .then(()=>{
+  return historyRef.child(matchId).set(record);
+ })
+ .then(()=>{
+  return updateStandings(record);
+ })
+ .then(()=>{
+  loadHistory();
+  render();
+ })
+ .catch(e=>{
+  match.archived=false;
+  alert("History Save Error: "+e.message);
+ });
 }
 function updateStandings(m){
  if(m.meta?.stage!=="Group")return Promise.resolve();
