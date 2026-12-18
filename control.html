@@ -1142,16 +1142,21 @@ function ensurePlayerStats() {
 
 function finishBall() {
   const inn = current();
+  const b = match.players.b;
+
+  if (inn.bowling[b]) {
+    inn.bowling[b].balls++;
+  }
+
   inn.balls++;
 
   if (inn.balls % 6 === 0) {
-    match.players.s = match.players.n;
-    match.players.n = match.lastDelivery?.striker || match.players.s;
+    [match.players.s, match.players.n] =
+      [match.players.n, match.players.s];
   }
 
   checkEnd();
 }
-
 function addRun(r) {
   if (!ready()) return;
   takeSnapshot();
@@ -1170,11 +1175,11 @@ function addRun(r) {
 
   inn.bowling[b].runs += r;
 
-  const striker = s;
-  const bowler = b;
-
   match.lastDelivery = {
-    striker, bowler, kind: "run", runs: r
+    striker: s,
+    bowler: b,
+    kind: "run",
+    runs: r
   };
 
   if (r % 2 === 1) {
@@ -1187,7 +1192,6 @@ function addRun(r) {
   save();
   render();
 }
-
 function addExtra(type) {
   if (!ready()) return;
   takeSnapshot();
@@ -1202,9 +1206,6 @@ function addExtra(type) {
   if (type === "WD" || type === "NB") {
     inn.bowling[b].runs++;
     if (type === "NB") match.freeHit = true;
-  } else {
-    inn.bowling[b].balls++;
-    finishBall();
   }
 
   match.lastDelivery = {
@@ -1213,6 +1214,10 @@ function addExtra(type) {
     kind: type,
     runs: 1
   };
+
+  if (type !== "WD" && type !== "NB") {
+    finishBall();
+  }
 
   save();
   render();
@@ -1910,6 +1915,8 @@ function updateStandings(record) {
 <script>
 function getTournamentPlayerStats() {
   const totals = {};
+  let highest = null;
+  let bestBowl = null;
 
   function addPlayer(team, name) {
     if (!name) return null;
@@ -1918,11 +1925,15 @@ function getTournamentPlayerStats() {
 
     if (!totals[key]) {
       totals[key] = {
-        team: team,
-        name: name,
-        runs: 0,
-        wickets: 0,
-        matches: 0
+        team, name,
+        runs: 0, balls: 0,
+        fours: 0, sixes: 0,
+        outs: 0, wickets: 0,
+        bowlRuns: 0, bowlBalls: 0,
+        matches: new Set(),
+        highest: 0,
+        bestW: 0,
+        bestR: 999
       };
     }
     return totals[key];
@@ -1931,40 +1942,145 @@ function getTournamentPlayerStats() {
   matchesRef.once("value").then(snap => {
     const all = snap.val() || {};
 
-    Object.values(all).forEach(m => {
+    Object.entries(all).forEach(([id, m]) => {
       if (!m || !m.finished || !m.teams || !m.data) return;
-
-      const battingTeam = m.teams.A?.name || "";
-      const bowlingTeam = m.teams.B?.name || "";
+      if (id === "current") return;
 
       (m.data || []).forEach(inn => {
         if (!inn) return;
 
+        const batTeam =
+          m.teams[inn.battingTeam]?.name || "Unknown";
+
+        const bowlKey =
+          inn.battingTeam === "A" ? "B" : "A";
+
+        const bowlTeam =
+          m.teams[bowlKey]?.name || "Unknown";
+
         Object.entries(inn.batting || {}).forEach(([name, p]) => {
-          const team = m.teams[inn.battingTeam]?.name || battingTeam;
-          const item = addPlayer(team, name);
-          if (item) item.runs += Number(p.runs || 0);
+          const item = addPlayer(batTeam, name);
+          if (!item) return;
+
+          item.matches.add(id);
+          item.runs += Number(p.runs || 0);
+          item.balls += Number(p.balls || 0);
+          item.fours += Number(p.fours || 0);
+          item.sixes += Number(p.sixes || 0);
+
+          if (p.out) item.outs++;
+
+          const score = Number(p.runs || 0);
+          if (score > item.highest) item.highest = score;
+
+          if (!highest || score > highest.runs) {
+            highest = {
+              name, team: batTeam, runs: score
+            };
+          }
         });
 
         Object.entries(inn.bowling || {}).forEach(([name, p]) => {
-          const teamKey = inn.battingTeam === "A" ? "B" : "A";
-          const team = m.teams[teamKey]?.name || bowlingTeam;
-          const item = addPlayer(team, name);
-          if (item) item.wickets += Number(p.wickets || 0);
+          const item = addPlayer(bowlTeam, name);
+          if (!item) return;
+
+          item.matches.add(id);
+          item.wickets += Number(p.wickets || 0);
+          item.bowlRuns += Number(p.runs || 0);
+          item.bowlBalls += Number(p.balls || 0);
+
+          const w = Number(p.wickets || 0);
+          const r = Number(p.runs || 0);
+
+          if (w > item.bestW ||
+              (w === item.bestW && r < item.bestR)) {
+            item.bestW = w;
+            item.bestR = r;
+          }
+
+          if (!bestBowl || w > bestBowl.wickets ||
+              (w === bestBowl.wickets && r < bestBowl.runs)) {
+            bestBowl = {
+              name, team: bowlTeam,
+              wickets: w, runs: r
+            };
+          }
         });
       });
     });
 
     const list = Object.values(totals);
-    list.sort((a, b) => b.runs - a.runs);
 
-    window.tournamentBattingStats = list;
+    list.forEach(p => {
+      p.matches = p.matches.size;
+      p.average = p.outs ? p.runs / p.outs : p.runs;
+      p.strikeRate = p.balls ? p.runs * 100 / p.balls : 0;
+      p.economy = p.bowlBalls
+        ? p.bowlRuns * 6 / p.bowlBalls : 0;
+    });
 
-    list.sort((a, b) => b.wickets - a.wickets);
-    window.tournamentBowlingStats = list;
+    const batting = [...list].sort((a, b) => b.runs - a.runs);
+    const bowling = [...list].sort((a, b) =>
+      b.wickets - a.wickets || a.bowlRuns - b.bowlRuns
+    );
 
-    console.log("Tournament Player Stats Updated");
-  }).catch(e => console.error(e));
+    window.tournamentBattingStats = batting;
+    window.tournamentBowlingStats = bowling;
+
+    const safe = v => safeText(String(v ?? ""));
+
+    const table = (rows, headings, values) => {
+      if (!rows.length) return "<p>No Data Available</p>";
+
+      return "<div style='overflow-x:auto'><table>" +
+        "<thead><tr>" +
+        headings.map(h => "<th>" + h + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows.map(p => "<tr>" +
+          values(p).map(v => "<td>" + safe(v) + "</td>").join("") +
+          "</tr>").join("") +
+        "</tbody></table></div>";
+    };
+
+    $("mostRuns").innerHTML = table(
+      batting.slice(0, 10),
+      ["PLAYER", "TEAM", "RUNS", "MATCHES"],
+      p => [p.name, p.team, p.runs, p.matches]
+    );
+
+    $("mostWickets").innerHTML = table(
+      bowling.slice(0, 10),
+      ["PLAYER", "TEAM", "WICKETS", "RUNS"],
+      p => [p.name, p.team, p.wickets, p.bowlRuns]
+    );
+
+    $("highestScore").innerHTML = highest
+      ? "<h3>" + safe(highest.runs) + " Runs</h3><p>" +
+        safe(highest.name) + " — " + safe(highest.team) + "</p>"
+      : "No Data Available";
+
+    $("bestBowling").innerHTML = bestBowl
+      ? "<h3>" + safe(bestBowl.wickets) + "/" +
+        safe(bestBowl.runs) + "</h3><p>" +
+        safe(bestBowl.name) + " — " +
+        safe(bestBowl.team) + "</p>"
+      : "No Data Available";
+
+    $("allPlayerStats").innerHTML = table(
+      batting,
+      ["PLAYER", "TEAM", "MAT", "RUNS", "HS",
+       "AVG", "SR", "4s", "6s", "WKTS", "ECON"],
+      p => [
+        p.name, p.team, p.matches, p.runs,
+        p.highest, p.average.toFixed(2),
+        p.strikeRate.toFixed(2),
+        p.fours, p.sixes, p.wickets,
+        p.economy.toFixed(2)
+      ]
+    );
+
+    console.log("ALL PLAYER STATS UPDATED");
+  }).catch(e => console.error("Player Stats Error:", e));
 }
 </script>
 <!-- PART 3K END -->
