@@ -249,10 +249,16 @@ firebase.initializeApp(firebaseConfig);
 
 const auth=firebase.auth();
 const db=firebase.database();
-const matchRef=db.ref("matches/current");
-const historyRef=db.ref("matchHistory");
-const tournamentRef=db.ref("tournament");
+const matchesRef = db.ref("matches");
+const legacyMatchRef = db.ref("matches/current");
+const historyRef = db.ref("matchHistory");
+const tournamentRef = db.ref("tournament");
+const scheduleRef = db.ref("schedule");
+const liveMatchRef = db.ref("liveMatchId");
 
+let matchRef = legacyMatchRef;
+let matchId = "current";
+let liveMatchId = null;
 let match=null,undoStack=[],remoteReady=false,unsubscribe=null;
 let tournament={groups:{A:[],B:[]},standings:{},semiFinals:{},finalists:[],champion:""};
 let tournamentReady=false;
