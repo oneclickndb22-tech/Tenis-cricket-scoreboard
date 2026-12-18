@@ -278,30 +278,80 @@ function login(){
 window.login=login;
 function logout(){auth.signOut();}
 
+function watchMatch(id){
+ if(activeMatchRef&&activeMatchListener){
+  activeMatchRef.off("value",activeMatchListener);
+ }
+
+ matchId=id||"current";
+ matchRef=matchId==="current"
+  ?legacyMatchRef
+  :matchesRef.child(matchId);
+
+ activeMatchRef=matchRef;
+ remoteReady=false;
+
+ activeMatchListener=snap=>{
+  match=snap.val();
+  remoteReady=true;
+
+  if(match){
+   restoreSetup();
+   refreshSelectors();
+   render();
+  }else{
+   renderEmpty();
+  }
+ };
+
+ activeMatchRef.on("value",activeMatchListener,error=>{
+  alert("Database error: "+error.message);
+ });
+}
+
 auth.onAuthStateChanged(user=>{
- if(unsubscribe){matchRef.off("value",unsubscribe);unsubscribe=null;}
  if(user){
   $("loginBox").style.display="none";
   $("app").style.display="block";
-  $("loginStatus").textContent="Connected";
-  remoteReady=false;
-  unsubscribe=snap=>{
-   match=snap.val();
-   remoteReady=true;
-   if(match){restoreSetup();refreshSelectors();render();}
-   else renderEmpty();
-  };
-  matchRef.on("value",unsubscribe,error=>alert("Database error: "+error.message));
-  tournamentRef.on("value",snap=>{
-   tournament=snap.val()||{groups:{A:[],B:[]},standings:{},semiFinals:{},finalists:[],champion:""};
-   tournamentReady=true;renderTournament();
+
+  liveMatchRef.off("value");
+
+  liveMatchRef.on("value",snap=>{
+   liveMatchId=snap.val();
+   watchMatch(liveMatchId||"current");
   });
+
+  tournamentRef.on("value",snap=>{
+   tournament=snap.val()||{
+    groups:{A:[],B:[]},
+    standings:{},
+    semiFinals:{},
+    finalists:[],
+    champion:""
+   };
+
+   tournamentReady=true;
+   renderTournament();
+  });
+
   loadHistory();
+
  }else{
+  liveMatchRef.off("value");
+
+  if(activeMatchRef&&activeMatchListener){
+   activeMatchRef.off("value",activeMatchListener);
+  }
+
+  activeMatchRef=null;
+  activeMatchListener=null;
+
   $("loginBox").style.display="block";
   $("app").style.display="none";
   $("loginStatus").textContent="Please login.";
-  match=null;remoteReady=false;
+
+  match=null;
+  remoteReady=false;
  }
 });
 
