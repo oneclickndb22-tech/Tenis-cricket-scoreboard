@@ -260,6 +260,8 @@ let matchRef = legacyMatchRef;
 let matchId = "current";
 let liveMatchId = null;
 let match=null,undoStack=[],remoteReady=false,unsubscribe=null;
+ let activeMatchRef=null;
+let activeMatchListener=null;
 let tournament={groups:{A:[],B:[]},standings:{},semiFinals:{},finalists:[],champion:""};
 let tournamentReady=false;
 let lastWicket=null;
