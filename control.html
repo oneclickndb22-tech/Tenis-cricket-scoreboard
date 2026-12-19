@@ -1647,7 +1647,9 @@ function render() {
  const batting = match.xi[inn.battingTeam] || [];
 const bowlingTeam = inn.battingTeam === "A" ? "B" : "A";
 const bowling = match.xi[bowlingTeam] || [];
-
+console.log("TEAM A PLAYERS:", match.xi.A);
+console.log("TEAM B PLAYERS:", match.xi.B);
+console.log("BATTING TEAM:", inn.battingTeam);
 fillPlayerSelect("striker", batting);
 fillPlayerSelect("nonStriker", batting);
 fillPlayerSelect("bowler", bowling);
