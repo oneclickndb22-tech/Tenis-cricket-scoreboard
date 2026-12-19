@@ -671,10 +671,15 @@ function startFirebaseListeners() {
   });
 
   liveMatchRef.on("value", snap => {
-    liveMatchId = snap.val() || null;
-    refreshSelectors();
-    loadDashboard();
-  });
+  liveMatchId = snap.val() || null;
+
+  if (liveMatchId && liveMatchId !== matchId) {
+    selectMatch(liveMatchId);
+  }
+
+  refreshSelectors();
+  loadDashboard();
+});
 
   tournamentRef.on("value", snap => {
     tournament = snap.val() || {
