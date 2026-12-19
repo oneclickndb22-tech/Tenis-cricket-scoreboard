@@ -874,6 +874,20 @@ function selectMatch(id) {
     }
 
     match = snap.val();
+   match.xi = match.xi || { A: [], B: [] };
+match.players = match.players || { s: "", n: "", b: "" };
+
+match.data = match.data || [];
+
+match.data.forEach(inn => {
+  inn.batting = inn.batting || {};
+  inn.bowling = inn.bowling || {};
+  inn.extras = inn.extras || {};
+
+  inn.runs = Number(inn.runs || 0);
+  inn.wickets = Number(inn.wickets || 0);
+  inn.balls = Number(inn.balls || 0);
+});
     matchId = id;
     matchRef = matchesRef.child(id);
     undoStack = [];
