@@ -194,7 +194,15 @@ let matchRef = null;
 
 const $=id=>document.getElementById(id);
  $("status").textContent="SCRIPT RUNNING";
+$("status").textContent="LISTENER STARTED";
 
+db.ref("liveMatchId").once("value")
+.then(snap => {
+  $("status").textContent="ID: "+(snap.val()||"NULL");
+})
+.catch(err => {
+  $("status").textContent="ERROR: "+err.message;
+});
 function overText(b){
  return Math.floor(b/6)+"."+(b%6);
 }
