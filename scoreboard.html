@@ -294,6 +294,7 @@ $("bowlingStats").textContent=
 }
 
 db.ref("liveMatchId").on("value", snap => {
+ console.log("LIVE MATCH ID:", snap.val());
  const id = snap.val();
 
  if (matchRef) matchRef.off();
@@ -308,6 +309,7 @@ db.ref("liveMatchId").on("value", snap => {
  matchRef = db.ref("matches/" + id);
 
  matchRef.on("value", snapshot => {
+  console.log("MATCH DATA:", snapshot.val());
   const data = snapshot.val();
 
   if (data) {
