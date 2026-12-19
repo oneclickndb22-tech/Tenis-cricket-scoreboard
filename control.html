@@ -1644,6 +1644,17 @@ function render() {
   if (!inn) return;
 
   const team = match.teams[inn.battingTeam].name;
+ const batting = match.xi[inn.battingTeam] || [];
+const bowlingTeam = inn.battingTeam === "A" ? "B" : "A";
+const bowling = match.xi[bowlingTeam] || [];
+
+fillPlayerSelect("striker", batting);
+fillPlayerSelect("nonStriker", batting);
+fillPlayerSelect("bowler", bowling);
+
+$("striker").value = match.players.s || "";
+$("nonStriker").value = match.players.n || "";
+$("bowler").value = match.players.b || "";
 
   showMessage("liveMatchBadge",
     match.teams.A.name + " vs " + match.teams.B.name);
