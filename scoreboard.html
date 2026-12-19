@@ -190,7 +190,7 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
-const matchRef=db.ref("matches/current");
+let matchRef = null;
 
 const $=id=>document.getElementById(id);
 
@@ -291,24 +291,28 @@ function render(m){
   x.done?"INNINGS COMPLETE":"LIVE";
 }
 
-matchRef.on("value",snapshot=>{
- const data=snapshot.val();
+db.ref("liveMatchId").on("value", snap => {
+ const id = snap.val();
 
- if(data){
-  render(data);
- }else{
-  $("status").textContent="WAITING FOR MATCH";
-  $("score").textContent="0/0";
-  $("overText").textContent="0.0 OVERS";
-  $("targetBox").style.display="none";
-  $("balls").innerHTML="";
-  $("freeHit").textContent="";
-  $("wicketInfo").textContent="";
+ if (matchRef) matchRef.off();
+
+ if (!id) {
+  $("status").textContent = "WAITING FOR MATCH";
+  $("score").textContent = "0/0";
+  $("overText").textContent = "0.0 OVERS";
+  return;
  }
-},error=>{
- $("status").textContent="DATABASE ERROR";
- console.error(error);
+
+ matchRef = db.ref("matches/" + id);
+
+ matchRef.on("value", snapshot => {
+  const data = snapshot.val();
+
+  if (data) {
+   render(data);
+  }
+ }, error => {
+  $("status").textContent = "DATABASE ERROR";
+  console.error(error);
+ });
 });
-</script>
-</body>
-</html>
