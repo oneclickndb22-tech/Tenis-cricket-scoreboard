@@ -194,6 +194,7 @@ let matchRef = null;
 
 const $=id=>document.getElementById(id);
  $("status").textContent="SCRIPT RUNNING";
+ $("status").textContent = typeof firebase === "undefined" ? "FIREBASE NOT LOADED" : "FIREBASE LOADED";
 $("status").textContent="LISTENER STARTED";
 
 db.ref("liveMatchId").once("value")
