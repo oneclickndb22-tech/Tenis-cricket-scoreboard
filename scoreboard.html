@@ -193,6 +193,7 @@ const db=firebase.database();
 let matchRef = null;
 
 const $=id=>document.getElementById(id);
+ $("status").textContent="SCRIPT RUNNING";
 
 function overText(b){
  return Math.floor(b/6)+"."+(b%6);
