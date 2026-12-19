@@ -199,11 +199,15 @@ function overText(b){
 }
 
 function getBat(inn,name){
- return name&&inn.bat?.[name]?inn.bat[name]:{r:0,b:0};
+ return name && inn.batting?.[name]
+ ? inn.batting[name]
+ : {runs:0,balls:0};
 }
 
 function getBowl(inn,name){
- return name&&inn.bowl?.[name]?inn.bowl[name]:{r:0,b:0,w:0};
+ return name && inn.bowling?.[name]
+ ? inn.bowling[name]
+ : {runs:0,balls:0,wickets:0};
 }
 
 function safe(s){
@@ -241,8 +245,8 @@ function render(m){
  const remaining=Math.max(0,(Number(m.overs||0)*6)-x.balls);
  const rrr=remaining?needed/(remaining/6):0;
 
- $("teamA").textContent=m.teams[x.team]?.name||"TEAM";
- $("teamB").textContent=m.teams[x.team==="A"?"B":"A"]?.name||"TEAM";
+$("teamA").textContent=m.teams[x.battingTeam]?.name||"TEAM";
+$("teamB").textContent=m.teams[x.battingTeam==="A"?"B":"A"]?.name||"TEAM";
 
  $("score").textContent=x.runs+"/"+x.wickets;
  $("overText").textContent=overText(x.balls)+" OVERS";
