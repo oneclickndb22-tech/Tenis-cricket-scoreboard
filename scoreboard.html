@@ -251,16 +251,14 @@ $("teamB").textContent=m.teams[x.battingTeam==="A"?"B":"A"]?.name||"TEAM";
  $("score").textContent=x.runs+"/"+x.wickets;
  $("overText").textContent=overText(x.balls)+" OVERS";
 
- $("p1").innerHTML=safe(s||"BATTER 1")+
-  ' <small>'+p1.r+" ("+p1.b+") *</small>";
+$("p1").innerHTML=safe(s||"BATTER 1")+
+  ' <small>'+p1.runs+" ("+p1.balls+") *</small>";
 
- $("p2").innerHTML=safe(n||"BATTER 2")+
-  ' <small>'+p2.r+" ("+p2.b+")</small>";
+$("p2").innerHTML=safe(n||"BATTER 2")+
+  ' <small>'+p2.runs+" ("+p2.balls+")</small>";
 
- $("bowler").textContent=b||"BOWLER";
- $("bowlingStats").textContent=
-  overText(bw.b)+" - "+bw.r+" RUNS - "+bw.w+" W";
-
+$("bowlingStats").textContent=
+  overText(bw.balls)+" - "+bw.runs+" RUNS - "+bw.wickets+" W";
  if(no===2){
   $("targetBox").style.display="flex";
   $("target").textContent=target;
