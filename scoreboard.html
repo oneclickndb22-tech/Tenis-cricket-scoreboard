@@ -296,6 +296,7 @@ $("bowlingStats").textContent=
 
 db.ref("liveMatchId").on("value", snap => {
  $("status").textContent="FIREBASE LISTENER STARTED";
+ $("status").textContent="ID: "+(snap.val()||"NULL");
  console.log("LIVE MATCH ID:", snap.val());
  const id = snap.val();
 
