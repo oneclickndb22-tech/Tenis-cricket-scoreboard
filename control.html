@@ -1027,7 +1027,15 @@ function setLiveMatch(id) {
     return;
   }
 
-  liveMatchRef.set(id)
+ liveMatchRef.set(id)
+  .then(() => {
+    alert("LIVE MATCH ID SAVED: " + id);
+    showMessage("setupStatus", "LIVE MATCH UPDATED");
+    refreshSelectors();
+    loadDashboard();
+  })
+  .catch(e => alert("Live Match Error: " + e.message));
+  alert("LIVE MATCH ID SAVED: " + id);
     .then(() => {
       showMessage("setupStatus", "LIVE MATCH UPDATED");
       refreshSelectors();
