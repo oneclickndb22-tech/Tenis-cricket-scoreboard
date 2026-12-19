@@ -368,8 +368,7 @@ hr{border:0;border-top:1px solid var(--line);margin:17px 0}
    <h2>SELECT EXISTING MATCH</h2>
    <label>AVAILABLE MATCHES</label>
    <select id="matchSelector"></select><br><br>
-   <button onclick="selectMatch()">LOAD SELECTED MATCH</button>
-   <hr>
+   <button onclick="selectMatch(document.getElementById('matchSelector').value)">LOAD SELECTED MATCH</button>
    <h3>ACTIVE MATCH INFORMATION</h3>
    <div id="activeMatchInfo" class="muted">No match selected.</div>
    <hr>
