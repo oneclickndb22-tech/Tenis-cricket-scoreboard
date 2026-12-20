@@ -1188,7 +1188,9 @@ function finishBall() {
     else if (d.kind === "bye") ball = "B";
     else if (d.kind === "legBye") ball = "LB";
   }
-
+ if (inn.balls > 0 && inn.balls % 6 === 0) {
+  inn.last = [];
+}
   inn.last.push(ball);
   if (inn.last.length > 6) inn.last.shift();
  match.freeHit = false;
