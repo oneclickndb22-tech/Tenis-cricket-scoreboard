@@ -243,6 +243,21 @@ function getBowl(inn, name) {
 function showStatus(message) {
   $("status").textContent = message;
 }
+ let highlightTimer;
+
+function showHighlight(message) {
+  const el = $("highlight");
+  if (!el) return;
+
+  el.textContent = message;
+  el.style.display = "block";
+
+  clearTimeout(highlightTimer);
+
+  highlightTimer = setTimeout(() => {
+    el.style.display = "none";
+  }, 4000);
+}
  function render(m) {
   if (!m || !Array.isArray(m.data) || !m.teams) return;
 
@@ -306,6 +321,17 @@ function showStatus(message) {
   const ballsInOver = Number(x.balls || 0) % 6;
 const showCount = ballsInOver === 0 ? 6 : ballsInOver;
 const last = (x.last || []).slice(-showCount);
+  const d = m.lastDelivery;
+
+if (d && d.kind === "run" && d.runs === 4) {
+  showHighlight("FOUR!");
+}
+else if (d && d.kind === "run" && d.runs === 6) {
+  showHighlight("SIX!");
+}
+else if (d && d.kind === "wicket") {
+  showHighlight("WICKET!");
+}
 $("balls").innerHTML = last.map(v => {
   let cls = "";
 
