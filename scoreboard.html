@@ -303,8 +303,9 @@ function showStatus(message) {
     $("targetBox").style.display = "none";
   }
 
-  const last = (x.last || []).slice(-6);
-
+  const ballsInOver = Number(x.balls || 0) % 6;
+const showCount = ballsInOver === 0 ? 6 : ballsInOver;
+const last = (x.last || []).slice(-showCount);
 $("balls").innerHTML = last.map(v => {
   let cls = "";
 
