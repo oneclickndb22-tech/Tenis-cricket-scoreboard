@@ -284,21 +284,22 @@ function showStatus(message) {
     $("targetBox").style.display = "none";
   }
 
-  const d = m.lastDelivery;
-  let ball = "-";
+  const last = (x.last || []).slice(-6);
 
-  if (d) {
-    if (d.kind === "run") ball = String(d.runs ?? 0);
-    else if (d.kind === "wicket") ball = "W";
-    else if (d.kind === "wide") ball = "WD";
-    else if (d.kind === "noBall") ball = "NB";
-    else if (d.kind === "bye") ball = "B";
-    else if (d.kind === "legBye") ball = "LB";
-  }
+$("balls").innerHTML = last.map(v => {
+  let cls = "";
 
-  $("balls").innerHTML =
-    '<div class="ball">' + safe(ball) + "</div>";
+  if (v === "W") cls = "wicket";
+  else if (v === "4" || v === "6") cls = "boundary";
+  else if (["WD", "NB", "B", "LB"].includes(v)) cls = "extra";
 
+  return '<div class="ball ' + cls + '">' +
+    safe(v) + '</div>';
+}).join("");
+
+if (!last.length) {
+  $("balls").innerHTML = '<div class="ball">-</div>';
+}
   $("freeHit").textContent =
     m.freeHit ? "⚡ FREE HIT" : "";
 
