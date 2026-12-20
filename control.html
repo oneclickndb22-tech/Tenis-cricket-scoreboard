@@ -1191,7 +1191,7 @@ function finishBall() {
 
   inn.last.push(ball);
   if (inn.last.length > 6) inn.last.shift();
-
+ match.freeHit = false;
   inn.balls++;
 
   if (inn.balls % 6 === 0) {
