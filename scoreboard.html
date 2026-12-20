@@ -188,139 +188,185 @@ const firebaseConfig = {
   appId: "1:865895897249:web:d0fd7270a2f0b6131538e0",
   measurementId: "G-PT70XTRSPL"
 };
-
 firebase.initializeApp(firebaseConfig);
-const db=firebase.database();
+const db = firebase.database();
+const $ = id => document.getElementById(id);
+
 let matchRef = null;
 
-const $=id=>document.getElementById(id);
-$("status").textContent="CONNECTING";
-function overText(b){
- return Math.floor(b/6)+"."+(b%6);
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 }
 
-function getBat(inn,name){
- return name && inn.batting?.[name]
- ? inn.batting[name]
- : {runs:0,balls:0};
+function overText(balls) {
+  balls = Number(balls || 0);
+  return Math.floor(balls / 6) + "." + (balls % 6);
 }
 
-function getBowl(inn,name){
- return name && inn.bowling?.[name]
- ? inn.bowling[name]
- : {runs:0,balls:0,wickets:0};
+function getBat(inn, name) {
+  return name && inn.batting?.[name]
+    ? inn.batting[name]
+    : { runs: 0, balls: 0 };
 }
 
-function safe(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function getBowl(inn, name) {
+  return name && inn.bowling?.[name]
+    ? inn.bowling[name]
+    : { runs: 0, balls: 0, wickets: 0 };
 }
 
-function ballClass(v){
- v=String(v);
- if(v.includes("W"))return "wicket";
- if(v.includes("4")||v.includes("6"))return "boundary";
- if(["WD","NB","B1","LB1"].some(x=>v.includes(x))||v.includes("OT"))return "extra";
- return "";
+function showStatus(message) {
+  $("status").textContent = message;
 }
+ function render(m) {
+  if (!m || !Array.isArray(m.data) || !m.teams) return;
 
-function render(m){
- if(!m||!m.data||!m.teams)return;
+  const no = Number(m.innings || 1);
+  const x = m.data[no - 1];
+  if (!x) return;
 
- const no=Number(m.innings)||1;
- const x=m.data[no-1];
- if(!x)return;
+  const s = m.players?.s || "";
+  const n = m.players?.n || "";
+  const b = m.players?.b || "";
 
- const s=m.players?.s||"";
- const n=m.players?.n||"";
- const b=m.players?.b||"";
+  const p1 = getBat(x, s);
+  const p2 = getBat(x, n);
+  const bw = getBowl(x, b);
 
- const p1=getBat(x,s);
- const p2=getBat(x,n);
- const bw=getBowl(x,b);
+  const batting = x.battingTeam || "A";
+  const bowling = batting === "A" ? "B" : "A";
 
- const first=m.data[0];
- const target=Number(first?.runs||0)+1;
- const needed=Math.max(0,target-x.runs);
- const remaining=Math.max(0,(Number(m.overs||0)*6)-x.balls);
- const rrr=remaining?needed/(remaining/6):0;
+  $("teamA").textContent = m.teams[batting]?.name || "TEAM A";
+  $("teamB").textContent = m.teams[bowling]?.name || "TEAM B";
 
-$("teamA").textContent=m.teams[x.battingTeam]?.name||"TEAM";
-$("teamB").textContent=m.teams[x.battingTeam==="A"?"B":"A"]?.name||"TEAM";
+  $("score").textContent =
+    Number(x.runs || 0) + "/" + Number(x.wickets || 0);
 
- $("score").textContent=x.runs+"/"+x.wickets;
- $("overText").textContent=overText(x.balls)+" OVERS";
+  $("overText").textContent =
+    overText(x.balls) + " OVERS";
 
-$("p1").innerHTML=safe(s||"BATTER 1")+
-  ' <small>'+p1.runs+" ("+p1.balls+") *</small>";
+  $("p1").innerHTML =
+    safe(s || "BATTER 1") +
+    " <small>" + p1.runs + " (" + p1.balls + ") *</small>";
 
-$("p2").innerHTML=safe(n||"BATTER 2")+
-  ' <small>'+p2.runs+" ("+p2.balls+")</small>";
+  $("p2").innerHTML =
+    safe(n || "BATTER 2") +
+    " <small>" + p2.runs + " (" + p2.balls + ")</small>";
 
-$("bowlingStats").textContent=
-  overText(bw.balls)+" - "+bw.runs+" RUNS - "+bw.wickets+" W";
- if(no===2){
-  $("targetBox").style.display="flex";
-  $("target").textContent=target;
-  $("needed").textContent=needed;
-  $("ballsLeft").textContent=remaining;
-  $("rrr").textContent=needed===0?"0.00":rrr.toFixed(2);
- }else{
-  $("targetBox").style.display="none";
- }
+  $("bowler").textContent = b || "BOWLER";
 
- const last=(x.last||[]).slice(-6);
- $("balls").innerHTML=last.map(v=>
-  '<div class="ball '+ballClass(v)+'">'+safe(v)+'</div>'
- ).join("");
+  $("bowlingStats").textContent =
+    overText(bw.balls) + " - " +
+    bw.runs + " RUNS - " +
+    bw.wickets + " W";
 
- if(!last.length)$("balls").innerHTML='<div class="ball">-</div>';
+  if (no === 2) {
+    const target = Number(m.data[0]?.runs || 0) + 1;
+    const needed = Math.max(0, target - Number(x.runs || 0));
+    const remaining = Math.max(
+      0,
+      Number(m.overs || 0) * 6 - Number(x.balls || 0)
+    );
 
- $("freeHit").textContent=m.freeHit?"⚡ FREE HIT":"";
+    $("targetBox").style.display = "flex";
+    $("target").textContent = target;
+    $("needed").textContent = needed;
+    $("ballsLeft").textContent = remaining;
+    $("rrr").textContent =
+      remaining ? (needed / (remaining / 6)).toFixed(2) : "0.00";
+  } else {
+    $("targetBox").style.display = "none";
+  }
 
- $("drsInfo").textContent=
-  "DRS "+safe(m.teams.A?.name||"A")+": "+(m.drs?.A??2)+
-  " | "+safe(m.teams.B?.name||"B")+": "+(m.drs?.B??2);
+  const d = m.lastDelivery;
+  let ball = "-";
 
- let wicket="";
- if(m.review?.type){
-  wicket=m.review.type;
-  if(m.review.result)wicket+=" — "+m.review.result;
- }
- $("wicketInfo").textContent=wicket;
+  if (d) {
+    if (d.kind === "run") ball = String(d.runs ?? 0);
+    else if (d.kind === "wicket") ball = "W";
+    else if (d.kind === "wide") ball = "WD";
+    else if (d.kind === "noBall") ball = "NB";
+    else if (d.kind === "bye") ball = "B";
+    else if (d.kind === "legBye") ball = "LB";
+  }
 
- $("status").textContent=m.finished?"MATCH FINISHED":
-  x.done?"INNINGS COMPLETE":"LIVE";
+  $("balls").innerHTML =
+    '<div class="ball">' + safe(ball) + "</div>";
+
+  $("freeHit").textContent =
+    m.freeHit ? "⚡ FREE HIT" : "";
+
+  $("drsInfo").textContent =
+    "DRS " + safe(m.teams.A?.name || "A") + ": " +
+    (m.drs?.A ?? 2) + " | " +
+    safe(m.teams.B?.name || "B") + ": " +
+    (m.drs?.B ?? 2);
+
+  let wicket = "";
+  if (m.review?.type) {
+    wicket = m.review.type;
+    if (m.review.result) wicket += " — " + m.review.result;
+  }
+
+  $("wicketInfo").textContent = wicket;
+
+  showStatus(
+    m.finished ? "MATCH FINISHED" :
+    x.done ? "INNINGS COMPLETE" : "LIVE"
+  );
 }
+ showStatus("CONNECTING");
 
 db.ref("liveMatchId").on("value", snap => {
- $("status").textContent="LISTENER STARTED";
- $("status").textContent="FIREBASE LISTENER STARTED";
- $("status").textContent="ID: "+(snap.val()||"NULL");
- console.log("LIVE MATCH ID:", snap.val());
- const id = snap.val();
+  const id = snap.val();
 
- if (matchRef) matchRef.off();
-
- if (!id) {
-  $("status").textContent = "WAITING FOR MATCH";
-  $("score").textContent = "0/0";
-  $("overText").textContent = "0.0 OVERS";
-  return;
- }
-
- matchRef = db.ref("matches/" + id);
-
- matchRef.on("value", snapshot => {
-  console.log("MATCH DATA:", snapshot.val());
-  const data = snapshot.val();
-
-  if (data) {
-   render(data);
+  if (matchRef) {
+    matchRef.off();
+    matchRef = null;
   }
- }, error => {
-  $("status").textContent = "DATABASE ERROR";
+
+  if (!id) {
+    showStatus("WAITING FOR MATCH");
+    $("score").textContent = "0/0";
+    $("overText").textContent = "0.0 OVERS";
+    return;
+  }
+
+  showStatus("LOADING MATCH");
+
+  matchRef = db.ref("matches/" + id);
+
+  matchRef.on("value", snapshot => {
+    const data = snapshot.val();
+
+    if (!data) {
+      showStatus("MATCH DATA NOT FOUND");
+      return;
+    }
+
+    try {
+      render(data);
+    } catch (error) {
+      showStatus("RENDER ERROR");
+      console.error(error);
+    }
+
+  }, error => {
+    showStatus("DATABASE ERROR");
+    console.error(error);
+  });
+
+}, error => {
+  showStatus("FIREBASE ERROR");
   console.error(error);
- });
 });
+ </script>
+</body>
+</html>
+
