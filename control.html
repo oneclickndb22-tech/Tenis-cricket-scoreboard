@@ -1174,6 +1174,24 @@ function finishBall() {
     inn.bowling[b].balls++;
   }
 
+  // LAST OVER HISTORY
+  inn.last = inn.last || [];
+
+  const d = match.lastDelivery;
+  let ball = "0";
+
+  if (d) {
+    if (d.kind === "run") ball = String(d.runs ?? 0);
+    else if (d.kind === "wicket") ball = "W";
+    else if (d.kind === "wide") ball = "WD";
+    else if (d.kind === "noBall") ball = "NB";
+    else if (d.kind === "bye") ball = "B";
+    else if (d.kind === "legBye") ball = "LB";
+  }
+
+  inn.last.push(ball);
+  if (inn.last.length > 6) inn.last.shift();
+
   inn.balls++;
 
   if (inn.balls % 6 === 0) {
