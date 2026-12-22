@@ -1058,6 +1058,8 @@ function setCurrentMatchLive() {
  <script>
 // PART 3A — LIVE PLAYER SELECTION
 
+// PART 3A — LIVE PLAYER SELECTION
+
 function current() {
   if (!match) return null;
   return match.data[match.innings - 1];
@@ -1074,19 +1076,6 @@ function ready() {
     return false;
   }
 
-  return true;
-}
-function ready() {
-  if (!match || !matchRef || !remoteReady) {
-    alert("आधी Match Load करा.");
-    return false;
-  }
-  if (match.finished) {
-    alert("ही Match पूर्ण झाली आहे.");
-    return false;
-  }
-
-}
   return true;
 }
 
