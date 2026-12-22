@@ -1068,6 +1068,19 @@ function ready() {
     alert("आधी Match Load करा.");
     return false;
   }
+
+  if (match.finished) {
+    alert("ही Match पूर्ण झाली आहे.");
+    return false;
+  }
+
+  return true;
+}
+function ready() {
+  if (!match || !matchRef || !remoteReady) {
+    alert("आधी Match Load करा.");
+    return false;
+  }
   if (match.finished) {
     alert("ही Match पूर्ण झाली आहे.");
     return false;
