@@ -258,6 +258,7 @@ function showHighlight(message) {
     el.style.display = "none";
   }, 4000);
 }
+ let lastHighlightKey;
  function render(m) {
   if (!m || !Array.isArray(m.data) || !m.teams) return;
 
@@ -323,14 +324,22 @@ const showCount = ballsInOver === 0 ? 6 : ballsInOver;
 const last = (x.last || []).slice(-showCount);
   const d = m.lastDelivery;
 
-if (d && d.kind === "run" && d.runs === 4) {
-  showHighlight("FOUR!");
-}
-else if (d && d.kind === "run" && d.runs === 6) {
-  showHighlight("SIX!");
-}
-else if (d && d.kind === "wicket") {
-  showHighlight("WICKET!");
+const highlightKey =
+  no + "-" + x.balls + "-" + x.runs + "-" + x.wickets;
+
+if (d && highlightKey !== lastHighlightKey) {
+  if (d.kind === "run" && Number(d.runs) === 4) {
+    showHighlight("FOUR!");
+    lastHighlightKey = highlightKey;
+  }
+  else if (d.kind === "run" && Number(d.runs) === 6) {
+    showHighlight("SIX!");
+    lastHighlightKey = highlightKey;
+  }
+  else if (d.kind === "wicket") {
+    showHighlight("WICKET!");
+    lastHighlightKey = highlightKey;
+  }
 }
 $("balls").innerHTML = last.map(v => {
   let cls = "";
