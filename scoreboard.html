@@ -427,18 +427,20 @@ let lastReplayTriggerId = null;
 db.ref("replayTrigger").on("value", snap => {
   const data = snap.val();
 
+  console.log("ONECLICK REPLAY DATA:", data);
+
   if (!data || !data.id) return;
 
-  if (lastReplayTriggerId === null) {
-    lastReplayTriggerId = data.id;
-    return;
-  }
-
-  if (data.id === lastReplayTriggerId) return;
+  if (lastReplayTriggerId === data.id) return;
 
   lastReplayTriggerId = data.id;
 
+  console.log("ANIMATION START:", data.type);
+
   showReplayAnimation(data.type);
+
+}, error => {
+  console.error("REPLAY LISTENER ERROR:", error);
 });
  let lastHighlightKey;
  function render(m) {
