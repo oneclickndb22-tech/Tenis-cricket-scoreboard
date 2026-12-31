@@ -423,12 +423,14 @@ db.ref("liveMatchId").on("value", snap => {
       return;
     }
 
-    try {
-      render(data);
-    } catch (error) {
-      showStatus("RENDER ERROR");
-      console.error(error);
-    }
+   try {
+  render(data);
+  renderFullScorecard(data);
+
+} catch (error) {
+  showStatus("RENDER ERROR");
+  console.error(error);
+}
 
   }, error => {
     showStatus("DATABASE ERROR");
