@@ -423,7 +423,8 @@ function showHighlight(message) {
 }
  // ONECLICK FIREBASE REPLAY LISTENER
 let lastReplayTriggerId = null;
-
+console.log("ONECLICK DB READY:", !!db);
+console.log("ONECLICK REPLAY LISTENER CONNECTING...");
 db.ref("replayTrigger").on("value", snap => {
   const data = snap.val();
 
