@@ -394,33 +394,38 @@ function showHighlight(message) {
     el.style.display = "none";
   }, 4000);
 }
- function showReplayAnimation(type) {
+// ONECLICK CINEMATIC REPLAY GRAPHICS
+
+function showReplayAnimation(type) {
+
   const overlay = document.getElementById("replayOverlay");
-  const text = document.getElementById("replayAnimationText");
-  const label = document.getElementById("replayAnimationLabel");
+  const graphic = document.getElementById("replayGraphic");
 
-  if (!overlay || !text || !label) return;
+  if (!overlay || !graphic) return;
 
-  const styles = {
-    FOUR: ["4", "FOUR!"],
-    SIX: ["6", "SIX!"],
-    WICKET: ["WICKET", "BOWLED!"],
-    SPECIAL: ["★", "SPECIAL REPLAY"]
+  const graphics = {
+    FOUR: "oneclick_four.png",
+    SIX: "oneclick_six.png",
+    WICKET: "oneclick_wicket.png",
+    SPECIAL: "oneclick_special.png"
   };
 
-  const effect = styles[type] || styles.SPECIAL;
+  const file = graphics[type] || graphics.SPECIAL;
 
-  text.textContent = effect[0];
-  label.textContent = effect[1];
+  graphic.src =
+    "oneclick_replay_graphics/" + file;
 
   overlay.classList.remove("show");
+
   void overlay.offsetWidth;
+
   overlay.classList.add("show");
 
   clearTimeout(window.replayOverlayTimer);
+
   window.replayOverlayTimer = setTimeout(() => {
     overlay.classList.remove("show");
-  }, 3000);
+  }, 3500);
 }
  // ONECLICK FIREBASE REPLAY LISTENER
 let lastReplayTriggerId = null;
