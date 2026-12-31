@@ -441,6 +441,60 @@ db.ref("liveMatchId").on("value", snap => {
   showStatus("FIREBASE ERROR");
   console.error(error);
 });
+ function renderFullScorecard(m) {
+  const popup = document.getElementById("fullScorecardPopup");
+  const box = document.getElementById("fullScorecardContent");
+
+  if (!popup || !box) return;
+
+  if (!m.showFullScorecard) {
+    popup.style.display = "none";
+    return;
+  }
+
+  let html = "<h1>🏏 FULL MATCH SCORECARD</h1>";
+
+  (m.data || []).forEach((inn, index) => {
+    html += `<h2>INNINGS ${index + 1} — ${safe(m.teams[inn.battingTeam]?.name || "")}</h2>`;
+    html += `<h2>${inn.runs}/${inn.wickets}</h2>`;
+
+    html += "<h3>BATTING</h3><table><tr><th>PLAYER</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr>";
+
+    Object.entries(inn.batting || {}).forEach(([name, p]) => {
+      const sr = p.balls ? (p.runs / p.balls * 100).toFixed(2) : "0.00";
+
+      html += `<tr>
+        <td>${safe(name)} ${p.out ? "OUT" : "NOT OUT"}</td>
+        <td>${p.runs || 0}</td>
+        <td>${p.balls || 0}</td>
+        <td>${p.fours || 0}</td>
+        <td>${p.sixes || 0}</td>
+        <td>${sr}</td>
+      </tr>`;
+    });
+
+    html += "</table><h3>BOWLING</h3><table><tr><th>BOWLER</th><th>OVERS</th><th>RUNS</th><th>W</th><th>ECO</th></tr>";
+
+    Object.entries(inn.bowling || {}).forEach(([name, p]) => {
+      const balls = Number(p.balls || 0);
+      const overs = Math.floor(balls / 6) + "." + balls % 6;
+      const eco = balls ? (Number(p.runs || 0) * 6 / balls).toFixed(2) : "0.00";
+
+      html += `<tr>
+        <td>${safe(name)}</td>
+        <td>${overs}</td>
+        <td>${p.runs || 0}</td>
+        <td>${p.wickets || 0}</td>
+        <td>${eco}</td>
+      </tr>`;
+    });
+
+    html += "</table><hr>";
+  });
+
+  box.innerHTML = html;
+  popup.style.display = "block";
+}
  </script>
  <div id="fullScorecardPopup">
   <div id="fullScorecardContent"></div>
