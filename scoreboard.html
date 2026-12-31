@@ -335,6 +335,34 @@ function showHighlight(message) {
     el.style.display = "none";
   }, 4000);
 }
+ function showReplayAnimation(type) {
+  const overlay = document.getElementById("replayOverlay");
+  const text = document.getElementById("replayAnimationText");
+  const label = document.getElementById("replayAnimationLabel");
+
+  if (!overlay || !text || !label) return;
+
+  const styles = {
+    FOUR: ["4", "FOUR!"],
+    SIX: ["6", "SIX!"],
+    WICKET: ["WICKET", "BOWLED!"],
+    SPECIAL: ["★", "SPECIAL REPLAY"]
+  };
+
+  const effect = styles[type] || styles.SPECIAL;
+
+  text.textContent = effect[0];
+  label.textContent = effect[1];
+
+  overlay.classList.remove("show");
+  void overlay.offsetWidth;
+  overlay.classList.add("show");
+
+  clearTimeout(window.replayOverlayTimer);
+  window.replayOverlayTimer = setTimeout(() => {
+    overlay.classList.remove("show");
+  }, 3000);
+}
  let lastHighlightKey;
  function render(m) {
   if (!m || !Array.isArray(m.data) || !m.teams) return;
