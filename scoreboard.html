@@ -363,6 +363,14 @@ function showHighlight(message) {
     overlay.classList.remove("show");
   }, 3000);
 }
+ const replayAnimationChannel =
+  new BroadcastChannel("tennis-replay-animation-v1");
+
+replayAnimationChannel.onmessage = function(e) {
+  if (e.data && e.data.type) {
+    showReplayAnimation(e.data.type);
+  }
+};
  let lastHighlightKey;
  function render(m) {
   if (!m || !Array.isArray(m.data) || !m.teams) return;
