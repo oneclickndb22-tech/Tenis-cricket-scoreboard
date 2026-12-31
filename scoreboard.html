@@ -421,14 +421,25 @@ function showHighlight(message) {
     overlay.classList.remove("show");
   }, 3000);
 }
- const replayAnimationChannel =
-  new BroadcastChannel("tennis-replay-animation-v1");
+ // ONECLICK FIREBASE REPLAY LISTENER
+let lastReplayTriggerId = null;
 
-replayAnimationChannel.onmessage = function(e) {
-  if (e.data && e.data.type) {
-    showReplayAnimation(e.data.type);
+db.ref("replayTrigger").on("value", snap => {
+  const data = snap.val();
+
+  if (!data || !data.id) return;
+
+  if (lastReplayTriggerId === null) {
+    lastReplayTriggerId = data.id;
+    return;
   }
-};
+
+  if (data.id === lastReplayTriggerId) return;
+
+  lastReplayTriggerId = data.id;
+
+  showReplayAnimation(data.type);
+});
  let lastHighlightKey;
  function render(m) {
   if (!m || !Array.isArray(m.data) || !m.teams) return;
