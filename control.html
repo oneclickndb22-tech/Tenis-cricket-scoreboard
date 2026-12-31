@@ -2401,8 +2401,9 @@ function loadTournamentData() {
 <!-- PART 3O END -->
  <!-- REPLAY CONTROL START -->
 <script>
-async function replayNow() {
+async function replayNow(type) {
   const btn = event?.currentTarget;
+  const oldText = btn?.textContent;
 
   if (btn) {
     btn.disabled = true;
@@ -2410,6 +2411,13 @@ async function replayNow() {
   }
 
   try {
+    // Selected replay animation
+    if (typeof window.showReplayAnimation === "function") {
+      window.showReplayAnimation(type);
+    } else {
+      console.warn("Replay animation function not connected yet:", type);
+    }
+
     const response = await fetch("http://127.0.0.1:3030/replay", {
       method: "POST"
     });
@@ -2420,14 +2428,14 @@ async function replayNow() {
       throw new Error(data.error || "Replay failed");
     }
 
-    alert("REPLAY PLAYING SUCCESSFULLY!");
+    alert(type + " REPLAY PLAYING SUCCESSFULLY!");
 
   } catch (error) {
     alert("REPLAY ERROR: " + error.message);
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.textContent = "▶ PLAY REPLAY";
+      btn.textContent = oldText;
     }
   }
 }
