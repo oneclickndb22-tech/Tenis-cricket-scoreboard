@@ -1690,7 +1690,21 @@ function save() {
 
   render();
 }
+function toggleOBSScorecard(show) {
+  if (!match || !matchRef || !remoteReady) {
+    alert("आधी Match Load करा.");
+    return;
+  }
 
+  match.showFullScorecard = show;
+
+  save();
+
+  showMessage(
+    "setupStatus",
+    show ? "SCORECARD SHOWING ON OBS" : "SCORECARD HIDDEN ON OBS"
+  );
+}
 function render() {
   if (!match) return;
 
