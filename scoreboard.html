@@ -741,6 +741,60 @@ function renderFullScorecard(m) {
  <div id="fullScorecardPopup">
   <div id="fullScorecardContent"></div>
 </div>
+ <!-- ONECLICK LIVE EVENT BROADCAST -->
+<div id="oneclickLiveBug">
+  <img src="oneclick_live_bug.png" id="oneclickLiveLogo">
+
+  <div id="oneclickLiveClock"></div>
+</div>
+
+<style>
+#oneclickLiveBug{
+  position:fixed;
+  left:25px;
+  bottom:25px;
+  width:min(680px,45vw);
+  z-index:999990;
+  pointer-events:none;
+}
+
+#oneclickLiveLogo{
+  width:100%;
+  display:block;
+}
+
+#oneclickLiveClock{
+  position:absolute;
+  right:4%;
+  top:68%;
+  width:28%;
+  text-align:center;
+  color:white;
+  font-family:Arial,sans-serif;
+  font-size:clamp(18px,2.2vw,38px);
+  font-weight:900;
+  letter-spacing:2px;
+  text-shadow:0 0 8px white;
+  font-variant-numeric:tabular-nums;
+}
+
+</style>
+
+<script>
+function updateOneclickClock(){
+  const now = new Date();
+
+  document.getElementById("oneclickLiveClock")
+    .textContent = now.toLocaleTimeString("en-GB",{
+      timeZone:"Asia/Kolkata",
+      hour12:false
+    });
+}
+
+updateOneclickClock();
+setInterval(updateOneclickClock,1000);
+</script>
+<!-- ONECLICK LIVE EVENT BROADCAST END -->
 </body>
 </html>
 
