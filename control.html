@@ -2421,12 +2421,10 @@ async function replayNow(type) {
       throw new Error(data.error || "Replay failed");
     }
 
-    const replayChannel = new BroadcastChannel(
-      "tennis-replay-animation-v1"
-    );
-
-    replayChannel.postMessage({ type: type });
-    replayChannel.close();
+    await db.ref("replayTrigger").set({
+  type: type,
+  id: Date.now()
+});
 
     alert(type + " REPLAY PLAYING SUCCESSFULLY!");
 
