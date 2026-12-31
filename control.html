@@ -2411,13 +2411,6 @@ async function replayNow(type) {
   }
 
   try {
-    // Selected replay animation
-    if (typeof window.showReplayAnimation === "function") {
-      window.showReplayAnimation(type);
-    } else {
-      console.warn("Replay animation function not connected yet:", type);
-    }
-
     const response = await fetch("http://127.0.0.1:3030/replay", {
       method: "POST"
     });
@@ -2427,6 +2420,13 @@ async function replayNow(type) {
     if (!response.ok) {
       throw new Error(data.error || "Replay failed");
     }
+
+    const replayChannel = new BroadcastChannel(
+      "tennis-replay-animation-v1"
+    );
+
+    replayChannel.postMessage({ type: type });
+    replayChannel.close();
 
     alert(type + " REPLAY PLAYING SUCCESSFULLY!");
 
