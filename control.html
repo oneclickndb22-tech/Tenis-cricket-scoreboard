@@ -1748,26 +1748,109 @@ function renderScorecard() {
   let html = "";
 
   match.data.forEach((inn, index) => {
-    html += "<h3>INNINGS " + (index + 1) +
-      " — " + safeText(match.teams[inn.battingTeam].name) +
-      "</h3>";
+    const teamName =
+      safeText(match.teams[inn.battingTeam]?.name || "TEAM");
 
-    html += "<p>" + inn.runs + "/" + inn.wickets +
-      " (" + Math.floor(inn.balls / 6) +
-      "." + inn.balls % 6 + " Overs)</p>";
+    const overs =
+      Math.floor(Number(inn.balls || 0) / 6) +
+      "." + (Number(inn.balls || 0) % 6);
 
-    html += "<table><tr><th>Batter</th><th>R</th><th>B</th><th>4</th><th>6</th></tr>";
+    html += `
+      <h3>INNINGS ${index + 1} — ${teamName}</h3>
+      <h2>${inn.runs || 0}/${inn.wickets || 0}</h2>
+      <p>Overs: ${overs}</p>
+
+      <h3>BATTING</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <tr>
+          <th>BATTER</th>
+          <th>R</th>
+          <th>B</th>
+          <th>4</th>
+          <th>6</th>
+          <th>SR</th>
+        </tr>
+    `;
 
     Object.entries(inn.batting || {}).forEach(([name, p]) => {
-      html += "<tr><td>" + safeText(name) +
-        (p.out ? " OUT" : " NOT OUT") +
-        "</td><td>" + p.runs +
-        "</td><td>" + p.balls +
-        "</td><td>" + p.fours +
-        "</td><td>" + p.sixes + "</td></tr>";
+      const sr = p.balls
+        ? ((p.runs / p.balls) * 100).toFixed(2)
+        : "0.00";
+
+      html += `
+        <tr>
+          <td>${safeText(name)} ${p.out ? "OUT" : "NOT OUT"}</td>
+          <td>${p.runs || 0}</td>
+          <td>${p.balls || 0}</td>
+          <td>${p.fours || 0}</td>
+          <td>${p.sixes || 0}</td>
+          <td>${sr}</td>
+        </tr>
+      `;
     });
 
-    html += "</table>";
+    html += `
+      </table>
+      </div>
+
+      <h3>BOWLING</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <tr>
+          <th>BOWLER</th>
+          <th>O</th>
+          <th>M</th>
+          <th>R</th>
+          <th>W</th>
+          <th>ECO</th>
+        </tr>
+    `;
+
+    Object.entries(inn.bowling || {}).forEach(([name, p]) => {
+      const bowlOvers =
+        Math.floor(Number(p.balls || 0) / 6) +
+        "." + (Number(p.balls || 0) % 6);
+
+      const eco = p.balls
+        ? ((Number(p.runs || 0) * 6) / p.balls).toFixed(2)
+        : "0.00";
+
+      html += `
+        <tr>
+          <td>${safeText(name)}</td>
+          <td>${bowlOvers}</td>
+          <td>${p.maidens || 0}</td>
+          <td>${p.runs || 0}</td>
+          <td>${p.wickets || 0}</td>
+          <td>${eco}</td>
+        </tr>
+      `;
+    });
+
+    const ex = inn.extras || {};
+    const totalExtras =
+      Number(ex.WD || 0) +
+      Number(ex.NB || 0) +
+      Number(ex.B || 0) +
+      Number(ex.LB || 0);
+
+    html += `
+      </table>
+      </div>
+
+      <h3>EXTRAS</h3>
+      <p>
+        WD: ${ex.WD || 0} |
+        NB: ${ex.NB || 0} |
+        B: ${ex.B || 0} |
+        LB: ${ex.LB || 0} |
+        Total: ${totalExtras}
+      </p>
+
+      <h3>INNINGS TOTAL: ${inn.runs || 0}/${inn.wickets || 0}</h3>
+      <hr>
+    `;
   });
 
   box.innerHTML = html;
